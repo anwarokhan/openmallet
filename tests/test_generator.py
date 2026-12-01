@@ -1,0 +1,54 @@
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "generator"))
+import numpy as np
+import pytest
+import trimesh
+from openmallet import preset, original_fit, validate, build_parts, FINGER_TYPES
+from openmallet.geometry import SplintModel, GuardModel
+from openmallet.mesher import mesh_sdf
+
+STEP = 0.35
+
+
+def _check(parts):
+    for p in parts:
+        m = trimesh.Trimesh(p["verts"], p["faces"], process=False)
+        assert m.is_watertight, p["name"]
+        assert m.volume > 100, p["name"]
+
+
+@pytest.mark.parametrize("finger", FINGER_TYPES)
+def test_presets_build(finger):
+    p = preset(finger, guard=True)
+    assert validate(p) == []
+    _check(build_parts(p, step=STEP))
+
+
+def test_original_fit_full_kit():
+    p = original_fit().copy(splint_kit=True, guard_kit=True)
+    parts = build_parts(p, step=STEP)
+    assert len(parts) == 8
+    _check(parts)
+
+
+def test_noslot_and_oval_holes():
+    _check(build_parts(preset("ring", slot=False, hole_shape="oval"), step=STEP))
+
+
+@pytest.mark.parametrize("dip,guard", [(0, 0), (10, 30), (20, 45), (30, 75)])
+def test_guard_never_hits_splint_or_finger(dip, guard):
+    p = original_fit().copy(dip_angle=dip, guard_angle=guard)
+    sp = SplintModel(p)
+    gm = GuardModel(p, splint=sp)
+    v, f = mesh_sdf(gm.sdf, *gm.bounds(), step=0.2)
+    v = v.astype(float)
+    d = sp.sdf(v)
+    away_from_detent = np.abs(v[:, 2] - sp.detent_z) > 1.2
+    assert int(((d < -0.03) & away_from_detent).sum()) == 0
+    assert int((gm.finger(v) < -0.05).sum()) == 0
+
+
+def test_validation_catches_nonsense():
+    assert validate(preset("middle", mid_width=60))
+    assert validate(preset("middle", hole_d=4, hole_pitch=4.5))
+    assert validate(preset("middle", tip_free=20, dist_length=22))
