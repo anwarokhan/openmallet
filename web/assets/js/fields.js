@@ -119,17 +119,17 @@ export const FIELDS = {
     illo: { view: "side", dim: "a_pip" },
   },
   wall: {
-    label: "Wall thickness", kind: "length", min: 1.0, max: 3.0, def: 1.5, step: 0.1,
-    how: "How thick the plastic is. 1.5 mm is the recommended default for PETG: stiff enough to hold the joint with the holes in it, and thin enough not to feel bulky. Go thicker if the splint flexes, thinner only if it feels too bulky.",
+    label: "Wall thickness", kind: "length", min: 1.0, max: 3.0, def: 1.7, step: 0.1,
+    how: "How thick the plastic is. 1.7 mm is the recommended default: stiff enough to hold the joint with the holes in it, and thin enough not to feel bulky. Go thicker if the splint flexes, thinner only if it feels too bulky.",
     illo: { view: "wall", dim: "wall" },
   },
   clearance: {
-    label: "Fit clearance", kind: "length", min: 0, max: 1, def: 0.15, step: 0.05,
-    how: "A small gap added between your skin and the splint. 0.15 mm gives a snug fit that still slides on and doesn't slip off. Add more if your finger swells during the day.",
+    label: "Fit clearance", kind: "length", min: 0, max: 1, def: 0.2, step: 0.05,
+    how: "A small gap added between your skin and the splint. 0.2 mm gives a snug fit that still slides on and doesn't slip off. Add more if your finger swells during the day.",
     illo: { view: "wall", dim: "clearance" },
   },
   hole_d: {
-    label: "Hole size", kind: "length", min: 1.2, max: 3.5, def: 2.4, step: 0.1,
+    label: "Hole size", kind: "length", min: 1.2, max: 3.5, def: 2.3, step: 0.1,
     how: "Diameter of the ventilation holes. They let air reach your skin and let water drain out after washing.",
     illo: { view: "wall", dim: "hole_d" },
   },
@@ -149,10 +149,16 @@ export const FIELDS = {
     illo: { view: "joint", dim: "detent" },
   },
   hole_gap: {
-    label: "Space between holes", kind: "length", min: 1.2, max: 5.0, def: 1.2, step: 0.1,
+    label: "Space between holes", kind: "length", min: 1.2, max: 5.0, def: 1.8, step: 0.1,
     how: "How much plastic is left between one hole and the next. A smaller gap means more airflow and a lighter splint. It can't go below 1.2 mm, or the strips between holes get too thin to stay strong.",
     illo: { view: "wall", dim: "hole_gap" },
   },
+};
+
+// Recommended hole settings depend on the hole shape (mirrors HOLE_PRESETS in params.py).
+export const HOLE_REC = {
+  round: { hole_d: 2.3, hole_gap: 1.8 },
+  oval: { hole_d: 2.2, hole_gap: 1.8 },
 };
 
 // The finger presets in the generator, mirrored here so the form can pre-fill.

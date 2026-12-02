@@ -45,23 +45,23 @@ function init() {
     worker.postMessage({ type: "files", id: ++id, params: order.params, step: CONFIG.downloadStep, what, material: sel.mat, printer: sel.printer });
   };
   // printer + filament pickers
-  sel = { printer: localStorage.getItem("openmallet.printer") || "X1C", mat: "PETG" };
+  sel = { printer: localStorage.getItem("openmallet.printer") || "X1C", mat: localStorage.getItem("openmallet.material") || "PETG" };
   $("#printer-pick").innerHTML = CONFIG.printers.map(p => `<button type="button" role="radio" data-val="${p.id}">${p.label}</button>`).join("");
   const refresh = () => {
     const pr = CONFIG.printers.find(p => p.id === sel.printer) || CONFIG.printers[0];
-    if (!pr.asa && sel.mat === "ASA") sel.mat = "PETG";
+    if (sel.mat !== "PETG" && !pr[sel.mat.toLowerCase()]) sel.mat = "PETG";
     document.querySelectorAll("[data-cfg=printer] button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.val === sel.printer)));
     document.querySelectorAll("[data-cfg=mat] button").forEach(b => {
       b.setAttribute("aria-checked", String(b.dataset.val === sel.mat));
-      b.disabled = b.dataset.val === "ASA" && !pr.asa;
+      b.disabled = b.dataset.val !== "PETG" && !pr[b.dataset.val.toLowerCase()];
     });
-    $("#printer-note").textContent = !pr.asa ? "Bambu has no ASA profile for the A1 mini, so it's PETG only."
-      : (!pr.enclosed && sel.mat === "ASA") ? "ASA can warp on an open printer. Print it in a warm room with no drafts, or use PETG." : "";
+    $("#printer-note").textContent = !pr.asa ? `Bambu has no ASA or ABS profile for the ${pr.label}, so it's PETG only.` : CONFIG.materialNote(pr, sel.mat);
   };
   document.querySelectorAll("[data-cfg] .cfg-seg").forEach(seg => seg.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b || b.disabled) return;
     sel[b.closest("[data-cfg]").dataset.cfg] = b.dataset.val;
     localStorage.setItem("openmallet.printer", sel.printer);
+    localStorage.setItem("openmallet.material", sel.mat);
     refresh();
   }));
   refresh();

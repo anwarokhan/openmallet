@@ -87,3 +87,18 @@ def test_fit_test_is_small():
     assert vol < 1200          # well under 2 g of PETG
     for p in parts:
         assert trimesh.Trimesh(p["verts"], p["faces"], process=False).is_watertight
+
+
+def test_abs_profile():
+    from openmallet.bambu import project_config
+    cfg = project_config("ABS", "X1C")
+    assert cfg["filament_settings_id"] == ["Bambu ABS @BBL X1C"]
+    assert cfg["brim_width"] == "8" and cfg["enable_support"] == "1"
+    with pytest.raises(ValueError):
+        project_config("ABS", "A1M")
+
+
+def test_hole_presets_follow_shape():
+    from openmallet.params import SplintParams
+    assert SplintParams().hole_d == 2.3 and SplintParams(hole_shape="oval").hole_d == 2.2
+    assert SplintParams().hole_gap == 1.8 and SplintParams().wall == 1.7

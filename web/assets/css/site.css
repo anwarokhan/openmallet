@@ -608,3 +608,8 @@ details.adv[open] > summary { border-bottom: 3px solid var(--ink); }
 .rs-dots button { width: 10px; height: 10px; }
 @media (max-width: 760px) { .rs-inner { grid-template-columns: 1fr; min-height: 0; } .rs-track { min-height: 7rem; } }
 .site-foot .foot-license { font-size: var(--t-sm); color: var(--ink-2); }
+.guide-pickers { display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; }
+.guide-mats button { padding: .5rem .9rem; }
+.guide-mats button:disabled { opacity: .4; cursor: not-allowed; }
+#guide-mat-note:empty { display: none; }
+@media (max-width: 720px) { .guide-pickers { align-items: stretch; } }

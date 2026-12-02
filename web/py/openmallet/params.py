@@ -15,10 +15,18 @@ FINGER_TYPES = ("index", "middle", "ring", "pinky")
 
 # Recommended defaults. The wall can be changed, but anything under 1.2 mm gets weak
 # once it's perforated, and anything over 2.2 mm starts to feel bulky.
-DEFAULT_WALL = 1.5
-DEFAULT_CLEARANCE = 0.15   # 0.25 felt loose and slid off too easily
+DEFAULT_WALL = 1.7
+DEFAULT_CLEARANCE = 0.20   # field tests: 0.25 slid off too easily, 0.15 felt a little tight
 DEFAULT_SPLINT_KIT = (5.0, 10.0, 15.0, 20.0)
 DEFAULT_GUARD_KIT = (5.0, 10.0, 15.0, 20.0)
+
+
+# Recommended hole settings for each hole shape (from field tests). Ovals are longer, so a
+# slightly smaller diameter keeps the same amount of plastic around them.
+HOLE_PRESETS = {
+    "round": dict(hole_d=2.3, hole_gap=1.8),
+    "oval": dict(hole_d=2.2, hole_gap=1.8),
+}
 
 
 @dataclass
@@ -56,8 +64,8 @@ class SplintParams:
     slot: bool = True            # include the dorsal T-slot for the guard
     guard: bool = False          # also generate the guard
     perforate: bool = True
-    hole_d: float = 2.4
-    hole_gap: float = 1.2        # plastic left between neighbouring holes (1.2 mm minimum)
+    hole_d: float | None = None  # None = the recommended size for the hole shape (HOLE_PRESETS)
+    hole_gap: float = 1.8        # plastic left between neighbouring holes (1.2 mm minimum)
     hole_shape: str = "round"    # "round" or "oval" (ovals run along the finger)
 
     # --- guard joint (dovetail). Defaults are tuned for PETG on a Bambu X1C, 0.12 mm layers
@@ -87,13 +95,21 @@ class SplintParams:
     tip_clearance: float = 0.6   # extra room past the fingertip (only matters if tip_free is 0)
     tip_free: float = 6.0        # fingertip left uncovered: from the very tip back to where it curves up to the nail
     pad_extra: float = 3.0       # extra pad left free on top of the measured free tip
-    guard_length: float = 18.0   # length of the guard shell, centred on the bottom segment
-    guard_play: float = 3.0      # shell is set this many degrees past guard_angle to take up play in the splint and rail
+    guard_length: float = 22.0   # length of the guard shell, centred on the bottom segment (longer spreads the load)
+    # The shell is built this many degrees past guard_angle. Skin under the shell and under the
+    # sleeve squashes, the sleeve rocks a little on the finger, and the rail has some play; field
+    # tests at 3 deg still let the finger lie flat, so this takes up roughly what all of that adds to.
+    guard_play: float = 12.0
+    rim_flare: float = 0.9       # how far the sleeve's knuckle-end rim lifts off the skin on the nail side
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
     dorsal_fraction: float = 0.52  # share of the depth that sits on the nail side of the bone axis
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2)
+
+    def __post_init__(self):
+        if self.hole_d is None:
+            self.hole_d = HOLE_PRESETS.get(self.hole_shape, HOLE_PRESETS["round"])["hole_d"]
 
     @property
     def hole_pitch(self) -> float:
@@ -106,7 +122,7 @@ class SplintParams:
         clean = {k: v for k, v in d.items() if k in names}
         # Older files and links stored the centre-to-centre spacing instead of the gap.
         if "hole_gap" not in clean and "hole_pitch" in d:
-            hd = float(clean.get("hole_d", cls.__dataclass_fields__["hole_d"].default))
+            hd = float(clean.get("hole_d") or HOLE_PRESETS.get(clean.get("hole_shape", "round"), HOLE_PRESETS["round"])["hole_d"])
             clean["hole_gap"] = round(float(d["hole_pitch"]) - hd, 3)
         for k in ("splint_kit_angles", "guard_kit_angles"):
             if k in clean:
@@ -168,6 +184,7 @@ def original_fit() -> SplintParams:
         hole_d=2.0, hole_gap=2.5,
         dorsal_fraction=0.523, tip_free=6.0,
         sleeve_fraction=0.85, pad_extra=0.0,   # v42's own sleeve and tip
+        guard_play=3.0, guard_length=18.0, rim_flare=0.35,
     )
 
 

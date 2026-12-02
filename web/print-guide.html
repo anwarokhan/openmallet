@@ -27,14 +27,18 @@
 <main id="main">
 <section class="wrap creator-head">
   <h1>Print guide</h1>
-  <p class="lede">How to print, finish and put on your splint. Pick your Bambu printer below and the ready-made files and settings follow it. Other printers work too: download the STLs and copy the settings.</p>
+  <p class="lede">How to print, finish and put on your splint. Pick your Bambu printer and filament below and the ready-made files follow them. Other printers work too: download the STLs and copy the settings.</p>
 </section>
 
 <section class="wrap guide-files" aria-labelledby="ready">
   <div class="guide-files-head">
     <h2 id="ready" class="g-h2">Ready-to-print files</h2>
-    <div class="cfg-seg cfg-wrap guide-printers" role="radiogroup" aria-label="Your Bambu printer" id="guide-printer"></div>
+    <div class="guide-pickers">
+      <div class="cfg-seg cfg-wrap guide-printers" role="radiogroup" aria-label="Your Bambu printer" id="guide-printer"></div>
+      <div class="cfg-seg guide-mats" role="radiogroup" aria-label="Filament" id="guide-mat"></div>
+    </div>
   </div>
+  <p class="cfg-note" id="guide-mat-note"></p>
   <div class="file-rows">
     <div class="file-row">
       <div><h3>Your splint</h3><p>Made from your measurements in the <a href="creator.html">Splint Lab</a>, as a Bambu Studio project for your printer or as STL files.</p></div>
@@ -56,18 +60,22 @@
   <div class="wrap split">
     <div>
       <h2>Pick a filament</h2>
-      <p>Use PETG unless you want to vapor smooth. It's tough, a little flexible, easy to print, and doesn't mind water.</p>
-      <p>Choose ASA if you want the glossy, layer-free finish from acetone vapor. Acetone doesn't touch PETG, so a PETG splint won't smooth. ASA likes an enclosed printer (X1 Carbon, X1E, P1S). On an open printer, print it in a warm room with no drafts.</p>
+      <p>Use PETG unless you want to vapor smooth. It's tough, a little flexible, easy to print on any Bambu printer, and doesn't mind water. Acetone doesn't touch it, so a PETG splint stays the way it comes off the plate.</p>
+      <p>ASA and ABS both take acetone vapor, which melts away the layer lines and leaves a glossy, smooth skin. That's the nicest finish against your finger. Both want an enclosed printer (X1 Carbon, X1E, P1S). On an open printer, print them in a warm room with no drafts.</p>
+      <p>Between the two, ASA is the safer pick. It warps less, and sunlight doesn't yellow or weaken it. ABS smooths faster and is a little easier to sand and glue, but it shrinks more as it cools, so it's more likely to lift off the plate. It also smells stronger while it prints, so keep the room aired.</p>
       <p>Skip PLA for something you'll wear for weeks. It softens in hot water and in a hot car.</p>
     </div>
     <table class="spec-table">
-      <thead><tr><th></th><th>PETG</th><th>ASA</th></tr></thead>
+      <thead><tr><th></th><th>PETG</th><th>ASA</th><th>ABS</th></tr></thead>
       <tbody>
-        <tr><th>Bambu profile</th><td>Bambu PETG HF</td><td>Bambu ASA</td></tr>
-        <tr><th>Vapor smoothing</th><td>No</td><td>Yes, with acetone</td></tr>
-        <tr><th>Feel</th><td>Tough, slightly flexible</td><td>Stiffer, matte</td></tr>
-        <tr><th>Water and soap</th><td>Fine</td><td>Fine</td></tr>
-        <tr><th>Best on</th><td>Any Bambu printer</td><td>X1 Carbon, X1E, P1S</td></tr>
+        <tr><th>Bambu profile</th><td>Bambu PETG HF</td><td>Bambu ASA</td><td>Bambu ABS</td></tr>
+        <tr><th>Vapor smoothing</th><td>No</td><td>Yes, with acetone</td><td>Yes, faster than ASA</td></tr>
+        <tr><th>Feel</th><td>Tough, slightly flexible</td><td>Stiffer, matte</td><td>Stiffer, matte</td></tr>
+        <tr><th>Warping</th><td>Very little</td><td>Some</td><td>The most</td></tr>
+        <tr><th>Sunlight</th><td>Fine</td><td>Fine, UV-resistant</td><td>Yellows over time</td></tr>
+        <tr><th>Smell while printing</th><td>Barely any</td><td>Noticeable</td><td>Strongest</td></tr>
+        <tr><th>Water and soap</th><td>Fine</td><td>Fine</td><td>Fine</td></tr>
+        <tr><th>Best on</th><td>Any Bambu printer</td><td>X1 Carbon, X1E, P1S</td><td>X1 Carbon, X1E, P1S</td></tr>
       </tbody>
     </table>
   </div>
@@ -78,7 +86,7 @@
     <div>
       <h2>Slicer settings</h2>
       <p>The Bambu Studio projects already have all of this set for the printer you picked. If you're using the STLs, start from your slicer's 0.12 mm fine profile and change these. If the inside of a PETG splint still feels fuzzy, dry the spool first (65 °C for about 8 hours): damp PETG strings no matter what the settings are.</p>
-      <p class="how">Why 4 walls: a 1.5 mm wall is about three and a half lines of plastic, so four loops make it solid with no infill gaps around the holes. Why the brim: a splint standing on its rim touches the plate with a thin ring, and the brim keeps it from tipping.</p>
+      <p class="how">Why 4 walls: a 1.7 mm wall is about four lines of plastic, so four loops make it solid with no infill gaps around the holes. Why the brim: a splint standing on its rim touches the plate with a thin ring, and the brim keeps it from tipping.</p>
     </div>
     <table class="spec-table">
       <tbody>
@@ -92,6 +100,7 @@
         <tr><th>Plate</th><td>Textured PEI</td></tr>
         <tr><th>PETG</th><td>240 °C, part cooling 30 to 50 %, outer wall 45 mm/s</td></tr>
         <tr><th>ASA</th><td>Bambu's ASA settings, 6 mm brim, then vapor smooth</td></tr>
+        <tr><th>ABS</th><td>Bambu's ABS settings, 8 mm brim, then vapor smooth</td></tr>
       </tbody>
     </table>
   </div>
@@ -116,11 +125,11 @@
       <li>
         <div><h3>Clean it up</h3>
         <p>Let the plate cool, then peel the brim off. Snap off any tree supports and trim the nubs with flush cutters. Run a fingertip around every rim and hole. Nothing should catch. If something does, smooth it with fine sandpaper.</p>
-        <p>Wash both parts in warm soapy water.</p></div>
+        <p>Wash both parts in warm soapy water and let them dry. Do the same whenever they need cleaning. Warm tap water is fine for PETG, ASA and ABS. Keep them out of the dishwasher, boiling water and a hot car, though: PETG starts to soften at about 70 °C. If you vapor smoothed the parts, wait until they've aired out for the full 24 hours before washing them.</p></div>
         <figure><img src="assets/img/guide/guard_pose.png" alt="The guard standing on the end of its shell, the way it prints" loading="lazy"></figure>
       </li>
       <li>
-        <div><h3>Tape the joint (ASA only)</h3>
+        <div><h3>Tape the joint (ASA and ABS only)</h3>
         <p>Skip this and the next three steps if you printed in PETG.</p>
         <p>Acetone vapor softens every surface it reaches, including the slot and rail that need to fit tightly. Put a strip of painter's tape over the slot (1) and along the guard's rail (2).</p></div>
         <figure><img src="assets/img/guide/tape.png" alt="Painter's tape over the splint's slot and along the guard's rail" loading="lazy"></figure>
@@ -139,7 +148,7 @@
       </li>
       <li>
         <div><h3>Smooth it</h3>
-        <p>This is the cold method, with no heat at all. Close the lid and check every 10 minutes. ASA usually takes 20 to 60 minutes, depending on the room temperature and how damp the towel is.</p>
+        <p>This is the cold method, with no heat at all. Close the lid and check every 10 minutes. ASA usually takes 20 to 60 minutes, depending on the room temperature and how damp the towel is. ABS softens faster, so start checking it after 5 minutes.</p>
         <p>Take it out once the layer lines (1) are gone and the surface looks glossy (2). If it starts to sag or the holes start to close up, it's gone too far. Don't touch the surface while it's soft.</p></div>
         <figure><img src="assets/img/guide/gloss.png" alt="The splint before smoothing with visible layer lines, and after, glossy" loading="lazy"></figure>
       </li>

@@ -2,14 +2,15 @@
 
 The settings start from Bambu Lab's own system profiles for the chosen printer (X1 Carbon,
 X1E, P1S, P1P, A1 or A1 mini, all with the 0.4 mm nozzle), the "0.12mm Fine" process and
-PETG HF or ASA filament, flattened into one config the way Bambu Studio stores a project. A few overrides suit a thin, perforated splint:
+PETG HF, ASA or ABS filament, flattened into one config the way Bambu Studio stores a project. A few overrides suit a thin, perforated splint:
 
-* 4 wall loops, so a 1.5 mm wall is solid perimeter with no infill around the holes
+* 4 wall loops, so a 1.7 mm wall is solid perimeter with no infill around the holes
 * an outer brim, because a splint standing on its rim has a small footprint
 * seams placed at the back, scarfed on every loop so the inside has no seam bump
 * travel kept off the holes and the finger cavity, so no strings end up inside
 * PETG a little cooler with a bit more fan and a slower outer wall, for a smoother skin
 * ASA left on Bambu's settings (it gets vapor smoothed) with a wider brim against warping
+* ABS the same, with a wider brim still: it shrinks and warps more than ASA
 * supports on for every object: tree (auto), with small overhangs removed; everything else is Bambu's default
 """
 from __future__ import annotations
@@ -46,6 +47,9 @@ MATERIAL_PROCESS = {
     # ASA gets vapor smoothed afterwards, so the surface matters less than staying flat:
     # a wider brim against warping.
     "ASA": {"brim_width": "6"},
+    # ABS shrinks more than ASA as it cools, so it gets the widest brim. It's also vapor
+    # smoothed afterwards, so Bambu's own speeds are fine.
+    "ABS": {"brim_width": "8"},
 }
 FILAMENT_OVERRIDES = {
     # PETG oozes and strings when it's hot and under-cooled. 240 instead of 245 and a bit
@@ -53,6 +57,8 @@ FILAMENT_OVERRIDES = {
     "PETG": {"nozzle_temperature": "240", "fan_max_speed": "50", "fan_min_speed": "30"},
     # ASA: Bambu's own settings. Its stringing is light and the acetone vapor smooths what's left.
     "ASA": {},
+    # ABS: Bambu's own settings, for the same reason.
+    "ABS": {},
 }
 
 
@@ -77,7 +83,7 @@ def _data():
 
 
 def printers():
-    """{id: {label, machine, process, PETG, ASA (or None), bed [w, h], enclosed}}"""
+    """{id: {label, machine, process, PETG, ASA, ABS (None where Bambu has no profile), bed [w, h], enclosed}}"""
     return _data()["printers"]
 
 

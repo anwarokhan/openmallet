@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { FIELDS, GROUPS, FINGERS, UNITS, FINGER_DEFAULTS } from "./fields.js";
+import { FIELDS, GROUPS, FINGERS, UNITS, FINGER_DEFAULTS, HOLE_REC } from "./fields.js";
 import { illustration } from "./illustrations.js";
 import { Viewer } from "./viewer.js";
 
@@ -39,7 +39,7 @@ const fmt = (k, mm) => {
 };
 
 // recommended value for a setting (the pinky gets slightly smaller holes)
-const recFor = (k) => (FINGER_DEFAULTS[S.finger] || {})[k] ?? FIELDS[k].def;
+const recFor = (k, shape = S.hole_shape) => (HOLE_REC[shape] || {})[k] ?? (FINGER_DEFAULTS[S.finger] || {})[k] ?? FIELDS[k].def;
 const isRec = (k) => Math.abs(S.values[k] - recFor(k)) < 1e-6;
 // Every setting (angles and Advanced too) starts on its recommended value. Only the
 // measurements are remembered between visits, or loaded from a measurements file.
@@ -207,9 +207,14 @@ function toggleRow(key, label, how) {
 function holeShapeRow() {
   const d = document.createElement("div");
   d.className = "toggle-row"; d.dataset.holes = "1";
-  d.innerHTML = `<div><strong>Hole shape</strong><p class="how" style="margin:.2rem 0 0">Ovals run along the finger and open up a little more area. Recommended: round.</p></div>
+  d.innerHTML = `<div><strong>Hole shape</strong><p class="how" style="margin:.2rem 0 0">Ovals run along the finger and open up a little more area. Recommended: round. The hole size and spacing in Advanced settings switch to the recommended values for whichever shape you pick.</p></div>
     <div class="seg"><input type="radio" name="hs" id="hs-r" value="round"><label for="hs-r">Round</label><input type="radio" name="hs" id="hs-o" value="oval"><label for="hs-o">Oval</label></div>`;
-  d.querySelectorAll("input").forEach(r => { r.checked = r.value === S.hole_shape; r.addEventListener("change", () => { S.hole_shape = r.value; save(); changed(); }); });
+  d.querySelectorAll("input").forEach(r => { r.checked = r.value === S.hole_shape; r.addEventListener("change", () => {
+    // hole settings still on the old shape's recommendation follow the new shape's
+    const was = S.hole_shape;
+    for (const k of ["hole_d", "hole_gap"]) if (Math.abs(S.values[k] - recFor(k, was)) < 1e-6) S.values[k] = recFor(k, r.value);
+    S.hole_shape = r.value; save(); refreshAll(); changed();
+  }); });
   return d;
 }
 

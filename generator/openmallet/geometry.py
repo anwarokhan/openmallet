@@ -450,15 +450,28 @@ class SplintModel:
         s_end = max(4.0, L_tip - tip_r)
         self.path = MitrePath(th, s_end=s_end)     # sharp corner at the joint, like v42
 
-        flare = 0.35  # little bell-mouth at the PIP end so the rim never digs in
+        # Bell-mouth at the PIP end. This rim is where the splint pushes back on the top of the
+        # middle segment (and where the guard's load comes in), so instead of a sharp edge the
+        # cavity eases out over the last 5 mm and the rim sits off the skin. Most of the lift
+        # is on the nail side, where it pressed a crease into the finger in field tests.
+        fd = p.rim_flare
+        fw, fp = 0.6 * fd, 0.4 * fd
+        s_ease = min(self.s_prox + 5.0, -0.5)
         # The finger goes in through the sleeve, so the sleeve has to clear the knuckle.
         # Sizing it to the larger of the two also means there's no bump at the joint.
         # The section stays constant for 2 mm either side of the corner so the mitre closes cleanly.
         slv = tuple(max(a, b) for a, b in zip(mid, jnt))
         knots = [
-            (self.s_prox - 6, slv[0] + 2 * flare, slv[1] + flare, slv[2] + flare),
-            (self.s_prox + 2.5, *slv),
+            (self.s_prox - 6, slv[0] + 2 * fw, slv[1] + fd, slv[2] + fp),
+            (self.s_prox, slv[0] + 2 * fw, slv[1] + fd, slv[2] + fp),
+            (s_ease, *slv),
             (2.0, *slv),
+        ]
+        s_edge = -p.dorsal_relief
+        if s_edge - 4.0 > s_ease + 0.5:
+            fo = 0.7 * fd
+            knots += [(s_edge - 4.0, *slv), (s_edge, slv[0], slv[1] + fo, slv[2])]
+        knots += [
             (max(3.0, min(7.0, s_end * 0.5)), *dst),
             (s_end, *tip),
         ]
@@ -485,7 +498,7 @@ class SplintModel:
         self.dt_deep = p.dovetail_width            # rail width at its wide (deep) face
         self.dt_mouth = p.dovetail_width - 2 * p.dovetail_depth * math.tan(math.radians(p.dovetail_angle))
         self.dt_depth = p.dovetail_depth
-        ad = mid[1] + c
+        ad = mid[1] + c + p.rim_flare            # slot floor clears the flared rim under it
         self.x_floor = ad + p.slot_floor
         self.x_mouth = self.x_floor + self.dt_depth
         self.boss_half = self.dt_deep / 2 + self.cs + p.boss_side_wall
@@ -686,15 +699,20 @@ class GuardModel:
         self.g, self.e = g, e
         df = p.dorsal_fraction
         pr = (p.prox_width, p.prox_depth * df, p.prox_depth * (1 - df))
-        self.sec = Section([(-50, *pr), (80, *pr)])
         self.path = StraightPath(self.P, g, e)
-        # The shell is a stop, not a sleeve: it touches the skin with no gap.
-        self.tube = Tube(self.path, self.sec, 0.0, t, cap=False)
         # Centre the shell on the middle of the bottom segment, where it has the most leverage.
         # That segment isn't measured; it's about 1.6x the middle segment on most fingers.
         L_prox = 1.6 * p.mid_length
         self.s0 = max(4.0, 0.5 * L_prox - p.guard_length / 2)
         self.s1 = self.s0 + p.guard_length
+        # both ends of the shell roll gently away from the skin, so they spread the load
+        # instead of leaving a line where the edge pressed in
+        f = 0.7
+        prf = (pr[0] + 2 * f, pr[1] + f, pr[2] + f)
+        self.sec = Section([(-50, *prf), (self.s0, *prf), (self.s0 + 4.5, *pr),
+                            (self.s1 - 4.5, *pr), (self.s1, *prf), (80, *prf)])
+        # The shell is a stop, not a sleeve: it touches the skin with no gap.
+        self.tube = Tube(self.path, self.sec, 0.0, t, cap=False)
         self.phi_c = math.radians(p.guard_cover / 2)
         self.rc = 5.0
 
@@ -710,7 +728,7 @@ class GuardModel:
         self.arm_r = self.arm_t
         self.rail_bot = sp.z_bottom - self.arm_t - 0.9
         self.Q1 = np.array([x_rail, 0.0, self.rail_bot])
-        Rm = float(self.tube.mean_mid_radius(np.array([0.0]))[0])
+        Rm = float(self.tube.mean_mid_radius(np.array([self.s0 + 5.0]))[0])
         self.Q2 = self.P + g * (self.s0 + 5.0) + e * (Rm + 0.2)
         # Bridge over the knuckle: only as high as it needs to be. The knuckle sticks out
         # more the further it's bent, so a 10 deg guard gets a low, nearly flat bridge
