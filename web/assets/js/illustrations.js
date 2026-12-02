@@ -20,8 +20,11 @@ function lerpTable(tab, s) {
   }
   return tab[tab.length - 1][1];
 }
-const SIDE_TOP = [[0, 33], [100, 32], [PIP, 35], [PIP + 25, 29], [DIP - 10, 28], [DIP, 30], [DIP + 18, 26], [END - 30, 25], [END, 22]];
-const SIDE_BOT = [[0, 33], [100, 32], [PIP, 30], [PIP + 25, 29], [DIP - 10, 28], [DIP, 27], [DIP + 18, 27], [END - 30, 26], [END, 23]];
+// side view: the back (nail side) runs fairly flat to the nail's free edge; the pad side bulges a little past
+// the last knuckle, then curves up to meet the tip, so the very end of the finger sits above the centre line
+const SIDE_TOP = [[0, 33], [100, 32], [PIP, 35], [PIP + 25, 29], [DIP - 10, 28], [DIP, 30], [DIP + 18, 26], [END - 26, 24], [END, 21]];
+const SIDE_BOT = [[0, 33], [100, 32], [PIP, 30], [PIP + 25, 29], [DIP - 10, 28], [DIP, 27], [DIP + 22, 29], [END - 34, 29], [END, 25]];
+const PAD_CURVE = END - 34;   // where the pad starts curving up toward the tip
 const TOP_W = [[0, 36], [100, 35], [PIP, 37], [PIP + 30, 32], [DIP - 10, 32], [DIP, 34], [DIP + 18, 31], [END - 28, 28], [END, 24]];
 
 function chain(pf = 0, de = 0, x0 = 40, y0 = 110) {
@@ -38,18 +41,27 @@ function chain(pf = 0, de = 0, x0 = 40, y0 = 110) {
 }
 const at = (pts, s) => pts[Math.min(pts.length - 1, Math.max(0, Math.round(s / 2)))];
 
+// the very end of the finger: past the last sample, and lifted toward the nail, because the pad
+// rounds up to meet the nail's free edge rather than the other way round
+function tipFront(pts, topTab, botTab) {
+  const e = pts[pts.length - 1];
+  const rt = lerpTable(topTab, END), rb = lerpTable(botTab, END), avg = (rt + rb) / 2;
+  const lift = topTab === botTab ? 0 : avg * 0.3;
+  return { x: e.x + e.dx * avg * 0.95 + e.nx * lift, y: e.y + e.dy * avg * 0.95 + e.ny * lift, rt, rb, avg, e };
+}
+
 function outline(pts, topTab, botTab) {
   const top = pts.map(p => { const h = lerpTable(topTab, p.s); return [p.x + p.nx * h, p.y + p.ny * h]; });
   const bot = pts.map(p => { const h = lerpTable(botTab, p.s); return [p.x - p.nx * h, p.y - p.ny * h]; });
-  const e = pts[pts.length - 1];
-  const rt = lerpTable(topTab, END), rb = lerpTable(botTab, END);
-  // rounded tip: quarter arcs from top and bottom to the front
-  const fx = e.x + e.dx * Math.max(rt, rb) * 0.95, fy = e.y + e.dy * Math.max(rt, rb) * 0.95;
+  const { x: fx, y: fy, avg, e } = tipFront(pts, topTab, botTab);
   const t = top[top.length - 1], b = bot[bot.length - 1];
-  let d = `M ${top[0][0]} ${top[0][1]} ` + top.slice(1).map(p => `L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
-  d += ` C ${(t[0] + e.dx * rt * 0.55).toFixed(1)} ${(t[1] + e.dy * rt * 0.55).toFixed(1)} ${(fx + e.nx * rt * 0.55).toFixed(1)} ${(fy + e.ny * rt * 0.55).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}`;
-  d += ` C ${(fx - e.nx * rb * 0.55).toFixed(1)} ${(fy - e.ny * rb * 0.55).toFixed(1)} ${(b[0] + e.dx * rb * 0.55).toFixed(1)} ${(b[1] + e.dy * rb * 0.55).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
-  d += " " + bot.slice(0, -1).reverse().map(p => `L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ") + " Z";
+  const f = (x) => x.toFixed(1);
+  const sym = topTab === botTab;
+  const kt1 = avg * (sym ? 0.55 : 0.4), kt2 = avg * (sym ? 0.55 : 0.32), kb1 = avg * (sym ? 0.55 : 0.75), kb2 = avg * (sym ? 0.55 : 0.75);
+  let d = `M ${top[0][0]} ${top[0][1]} ` + top.slice(1).map(p => `L ${f(p[0])} ${f(p[1])}`).join(" ");
+  d += ` C ${f(t[0] + e.dx * kt1)} ${f(t[1] + e.dy * kt1)} ${f(fx + e.nx * kt2)} ${f(fy + e.ny * kt2)} ${f(fx)} ${f(fy)}`;
+  d += ` C ${f(fx - e.nx * kb1)} ${f(fy - e.ny * kb1)} ${f(b[0] + e.dx * kb2)} ${f(b[1] + e.dy * kb2)} ${f(b[0])} ${f(b[1])}`;
+  d += " " + bot.slice(0, -1).reverse().map(p => `L ${f(p[0])} ${f(p[1])}`).join(" ") + " Z";
   return { d, top, bot, fx, fy };
 }
 
@@ -192,23 +204,33 @@ function wallDiagram(dim, label) {
 }
 
 // ---- free fingertip: splint cradle stops before the tip ------------------------------
+// a length along the pad, from a point on the pad side out to the very end of the fingertip
+function padLength(pts, s0, label, startNote, endNote) {
+  const A = surf(pts, SIDE_BOT, s0, -1);
+  const F = tipFront(pts, SIDE_TOP, SIDE_BOT);
+  let low = A[1];
+  for (const p of pts) if (p.s >= s0) low = Math.max(low, surf(pts, SIDE_BOT, p.s, -1)[1]);
+  const y = low + 22;
+  const ext = (x, y0) => `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y + 6}" stroke="${C.calDark}" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+  let g = ext(A[0], A[1]) + ext(F.x, F.y) + dimLine([A[0], y], [F.x, y], "", 0, 0);
+  g += `<circle cx="${A[0]}" cy="${A[1]}" r="3.6" fill="${C.cal}" stroke="${C.calDark}"/>`;
+  g += `<circle cx="${F.x}" cy="${F.y}" r="3.6" fill="${C.cal}" stroke="${C.calDark}"/>`;
+  g += tag((A[0] + F.x) / 2, y + 22, label, "middle");
+  if (startNote) g += `<text x="${A[0] - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${C.ink}">${startNote}</text>`;
+  if (endNote) g += `<text x="${F.x + 6}" y="${F.y - 30}" text-anchor="end" font-size="11" fill="${C.ink}">${endNote}</text>` +
+    `<line x1="${F.x}" y1="${F.y - 26}" x2="${F.x}" y2="${F.y - 6}" stroke="${C.calDark}" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+  return g;
+}
+
 function freeTip(label) {
   const pts = chain(0, 0, 36, 110);
   let g = sideFinger(pts, { labels: false });
-  const s1 = END - 30, tipX = pts[pts.length - 1].x + 23;
-  // cradle under the pad, ending where the free tip starts
+  // cradle under the pad, ending where the pad starts to curve up
   const bot = [];
-  for (let s = DIP - 40; s <= s1; s += 2) { const B = surf(pts, SIDE_BOT, s, -1); bot.push([B[0], B[1] + 5]); }
+  for (let s = DIP - 40; s <= PAD_CURVE; s += 2) { const B = surf(pts, SIDE_BOT, s, -1); bot.push([B[0], B[1] + 5]); }
   g += `<path d="M ${bot.map(p => p.join(" ")).join(" L ")}" fill="none" stroke="${C.shell}" stroke-width="7" stroke-linecap="round"/>`;
-  const E = surf(pts, SIDE_BOT, s1, -1), T = surf(pts, SIDE_TOP, s1, 1);
-  // shade the part of the fingertip that stays free
-  g += `<path d="M ${E[0]} ${T[1] - 6} L ${tipX + 6} ${T[1] - 6} L ${tipX + 6} ${E[1] + 8} L ${E[0]} ${E[1] + 8} Z" fill="${C.cal}" opacity=".22"/>`;
-  g += `<line x1="${E[0]}" y1="${T[1] - 14}" x2="${E[0]}" y2="${E[1] + 30}" stroke="${C.calDark}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-  g += `<line x1="${tipX}" y1="${T[1] + 4}" x2="${tipX}" y2="${E[1] + 30}" stroke="${C.calDark}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-  g += dimLine([E[0], E[1] + 26], [tipX, E[1] + 26], "", 0, 0);
-  g += tag((E[0] + tipX) / 2, E[1] + 50, label, "middle");
-  g += `<text x="${E[0] - 6}" y="${T[1] - 20}" text-anchor="end" font-size="11" fill="${C.ink}">pad starts to curve up</text>`;
-  g += `<text x="${(DIP + 30)}" y="${E[1] + 30}" text-anchor="middle" font-size="11" fill="${C.shell}" font-weight="700">splint cradle</text>`;
+  g += `<text x="${bot[0][0] - 8}" y="${bot[0][1] + 4}" text-anchor="end" font-size="11" fill="${C.shell}" font-weight="700">splint cradle</text>`;
+  g += padLength(pts, PAD_CURVE, label, "pad starts curving up", "end of fingertip");
   return g;
 }
 
@@ -278,8 +300,7 @@ export function illustration(spec, label = "") {
     const x0 = Math.min(...xs) - 12, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 96, y1 = Math.max(...ys) + 92;
     vb = `${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1 - x0).toFixed(0)} ${(y1 - y0).toFixed(0)}`;
     if (dim === "len_mid") body += along(pts, SIDE_TOP, PIP, DIP, 1, 26, label);
-    if (dim === "len_dist") body += along(pts, SIDE_BOT, DIP, END + 20, -1, 24, label);
-    if (dim === "len_free") body += along(pts, SIDE_BOT, END - 30, END + 20, -1, 24, label);
+    if (dim === "len_dist") body += padLength(pts, DIP, label, "crease under the last knuckle", "end of fingertip");
     if (dim === "d_mid") body += across(pts, SIDE_TOP, SIDE_BOT, PIP + L.mid / 2, label);
     if (dim === "d_joint") body += across(pts, SIDE_TOP, SIDE_BOT, DIP, label);
     if (dim === "d_dist") body += across(pts, SIDE_TOP, SIDE_BOT, DIP + 16, label);
@@ -300,7 +321,7 @@ export function pose(pf = 0, de = 0, { splint = false, label = "" } = {}) {
   const pts = chain(pf, de, 20, 110);
   let body = sideFinger(pts, { labels: false });
   if (splint) {
-    const s0 = PIP + 18, s1 = END - 22;
+    const s0 = PIP + 18, s1 = PAD_CURVE;
     const top = [], bot = [];
     for (let s = s0; s <= s1; s += 2) {
       const p = at(pts, s);

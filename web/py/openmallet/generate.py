@@ -107,3 +107,21 @@ def generate(p: SplintParams, step=0.15, which="all", progress=None):
         part["stl"] = stl_bytes(part["verts"], part["faces"], part["name"])
         part["file"] = part["name"] + ".stl"
     return dict(params=p, parts=parts)
+
+
+def bundle_name(p: SplintParams, printer: str | None = None, material: str | None = None) -> str:
+    """Short file name that says what's inside, e.g. openmallet_middle_10deg_guard45_x1c-petg.
+
+    finger, then the fingertip angle (or the kit's range), then the guard (or kit range) if there is one.
+    A guard implies the slot, so the slot only gets named when there's no guard: 'slot' or 'noslot'.
+    """
+    rng = lambda a: f"{min(a):g}-{max(a):g}"
+    bits = ["openmallet", p.finger]
+    bits.append(f"kit{rng(p.splint_kit_angles)}deg" if p.splint_kit else f"{p.dip_angle:g}deg")
+    if p.guard:
+        bits.append(f"guardkit{rng(p.guard_kit_angles)}" if p.guard_kit else f"guard{p.guard_angle:g}")
+    else:
+        bits.append("slot" if p.slot else "noslot")
+    if printer:
+        bits.append(f"{printer}-{material or 'PETG'}".lower())
+    return "_".join(bits)

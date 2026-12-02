@@ -55,15 +55,18 @@ def om_printers():
 def om_files(js_params, step, what, material, printer):
     import io, zipfile
     from openmallet.bambu import project_bytes
+    from openmallet.generate import bundle_name
     parts = _parts(js_params, step)
+    p = SplintParams.from_dict(json.loads(js_params))
     if what == "project":
-        return [(f"openmallet_{printer.lower()}_{material.lower()}.3mf", project_bytes(parts, material, printer=printer))]
+        title = bundle_name(p).replace("_", " ")
+        return [(bundle_name(p, printer, material) + ".3mf", project_bytes(parts, material, title=title, printer=printer))]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for q in parts:
             z.writestr(q["name"] + ".stl", stl_bytes(q["verts"], q["faces"], q["name"]))
         z.writestr("params.json", js_params)
-    return [("openmallet_stl.zip", buf.getvalue())]
+    return [(bundle_name(p) + "_stl.zip", buf.getvalue())]
 `);
 }
 

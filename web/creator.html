@@ -67,6 +67,15 @@
           <select id="unit-all"><option value="">Mixed</option><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select>
         </label>
       </div>
+      <div class="saveload">
+        <p><strong>Measured before?</strong> Save your measurements to a small file, then load it next time instead of typing everything in again.</p>
+        <div class="saveload-btns">
+          <button class="btn small ghost" type="button" id="m-save">Save measurements</button>
+          <label class="btn small ghost" for="m-load">Load measurements</label>
+          <input type="file" id="m-load" accept=".json,application/json" class="vh">
+        </div>
+        <p class="saveload-msg" id="m-msg" role="status"></p>
+      </div>
     </section>
     <div id="groups"></div>
     <section class="group" aria-labelledby="g-angles">
@@ -74,13 +83,18 @@
       <div id="angle-fields"></div>
     </section>
     <section class="group" aria-labelledby="g-build">
-      <header><h2 id="g-build">Walls and holes</h2><p>The defaults are tuned for PETG. Change them if you have a reason to.</p></header>
+      <header><h2 id="g-build">Ventilation</h2><p>Holes let air reach your skin and let water drain out after washing.</p></header>
       <div id="build-fields"></div>
     </section>
-    <section class="group" aria-labelledby="g-joint" id="joint-group">
-      <header><h2 id="g-joint">Guard joint fit</h2><p>How tightly the guard's rail grips the splint's slot. Every printer is a little different, so print the <a href="print-guide.html#fit-test">fit test</a> first and set the clearance to the slot that fit best.</p></header>
-      <div id="adv-fields"></div>
-    </section>
+    <details class="group adv" id="adv">
+      <summary><span><strong>Advanced settings</strong><small>Wall thickness, fit clearance, hole size and spacing, and how tight the guard joint is. The recommended values suit PETG on a Bambu printer.</small></span></summary>
+      <div id="adv-build"></div>
+      <section class="adv-sub" id="joint-group" aria-labelledby="g-joint">
+        <h3 id="g-joint">Guard joint fit</h3>
+        <p class="how">How tightly the guard's rail grips the splint's slot. Every printer is a little different, so print the <a href="print-guide.html#fit-test">fit test</a> first and set the slot clearance to the slot that fit best.</p>
+        <div id="adv-fields"></div>
+      </section>
+    </details>
   </div>
 
   <aside class="stage" aria-label="3D preview">

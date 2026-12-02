@@ -70,7 +70,8 @@ def main(argv=None):
         print(f"  {path}")
     if a.bambu:
         from .bambu import project_bytes
-        path = os.path.join(a.out, f"openmallet_{a.printer.lower()}_{a.bambu.lower()}.3mf")
+        from .generate import bundle_name
+        path = os.path.join(a.out, bundle_name(p, a.printer, a.bambu) + ".3mf")
         open(path, "wb").write(project_bytes([q for q in parts], a.bambu, printer=a.printer))
         print(f"  {path}  (Bambu Studio project, {a.bambu})")
     return 0

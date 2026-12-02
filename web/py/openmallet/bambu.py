@@ -7,7 +7,7 @@ PETG HF or ASA filament, flattened into one config the way Bambu Studio stores a
 * 4 wall loops, so a 1.5 mm wall is solid perimeter with no infill around the holes
 * an outer brim, because a splint standing on its rim has a small footprint
 * seams placed at the back
-* supports only on the guard (tree), none on the splints
+* supports only on the guard (tree, from the plate, with a PETG-friendly gap), none on the splints
 """
 from __future__ import annotations
 
@@ -27,6 +27,28 @@ PROCESS_OVERRIDES = {
     "outer_wall_speed": "60",
     "sparse_infill_density": "20%",
 }
+# Per-object support settings for the knuckle guard. The guard prints lying on its shell, so only the
+# arm and the rail need holding up. PETG sticks to itself hard, so the support sits two 0.12 mm layers
+# clear of the part (0.24 mm), with dense interlaced interface layers so the underside comes off clean.
+GUARD_SUPPORT = [
+    ("enable_support", "1"),
+    ("support_type", "tree(auto)"),
+    ("support_style", "default"),
+    ("support_on_build_plate_only", "1"),
+    ("support_threshold_angle", "35"),
+    ("support_top_z_distance", "0.24"),
+    ("support_bottom_z_distance", "0.24"),
+    ("support_object_xy_distance", "0.5"),
+    ("support_interface_top_layers", "3"),
+    ("support_interface_bottom_layers", "0"),
+    ("support_interface_pattern", "rectilinear_interlaced"),
+    ("support_interface_spacing", "0.2"),
+    ("support_base_pattern", "default"),
+    ("tree_support_branch_diameter", "2"),
+    ("tree_support_branch_angle", "40"),
+    ("tree_support_wall_count", "1"),
+]
+
 FILAMENT_OVERRIDES = {
     "PETG": {"fan_max_speed": ["40"], "fan_min_speed": ["20"]},
     "ASA": {},
@@ -122,7 +144,7 @@ def project_bytes(parts, material="PETG", title="OpenMallet splint", printer="X1
         items.append(f'<item objectid="{i}" p:UUID="{iid}" transform="1 0 0 0 1 0 0 0 1 {dx:.4f} {dy:.4f} {dz:.4f}" printable="1"/>')
         meta = [("name", p["name"]), ("extruder", "1")]
         if p.get("kind") == "guard":
-            meta += [("enable_support", "1"), ("support_type", "tree(auto)"), ("support_on_build_plate_only", "1")]
+            meta += GUARD_SUPPORT
         settings_objs.append(f'  <object id="{i}">\n' + "".join(
             f'    <metadata key="{k}" value="{val}"/>\n' for k, val in meta) + "  </object>\n")
         plate_insts.append(f'    <model_instance>\n      <metadata key="object_id" value="{i}"/>\n'

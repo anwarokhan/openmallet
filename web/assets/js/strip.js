@@ -5,7 +5,7 @@ const track = document.getElementById("rs-track");
 const dots = document.getElementById("rs-dots");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function quote(t, n = 140) {
+function quote(t, n = 170) {
   const s = String(t).replace(/\s+/g, " ").trim();
   if (s.length <= n) return s;
   const cut = s.slice(0, n);
@@ -20,7 +20,7 @@ async function init() {
   if (!good.length) return; // keep the "no reviews yet" placeholder
 
   track.innerHTML = good.map((r, i) => `<figure class="rs-item${i === 0 ? " on" : ""}" aria-hidden="${i !== 0}">
-      ${starsHTML(r.rating, 16)}
+      ${starsHTML(r.rating, 22)}
       <blockquote>“${esc(quote(r.text))}”</blockquote>
       <figcaption>${esc(r.name)}${r.printer ? `, ${esc(r.printer)}` : ""}</figcaption>
     </figure>`).join("");

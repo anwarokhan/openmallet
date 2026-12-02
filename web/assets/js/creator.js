@@ -5,6 +5,9 @@ import { Viewer } from "./viewer.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = "openmallet.creator.v1";
+const DIMS = GROUPS.flatMap(g => g.fields);                       // what you measure
+const SETTINGS = ["dip_angle", "guard_angle", "wall", "clearance", "hole_d", "hole_pitch", "slot_clearance", "slot_taper", "detent"];
+const ADVANCED = ["wall", "clearance", "hole_d", "hole_pitch", "slot_clearance", "slot_taper", "detent"];
 
 // ------------------------------------------------------------------ state
 const defaults = () => {
@@ -34,6 +37,10 @@ const fmt = (k, mm) => {
   const u = unitOf(k);
   return `${toUnit(mm, u).toFixed(digitsFor(u, mm))} ${UNITS[u].label}`;
 };
+
+// recommended value for a setting (the pinky gets slightly smaller holes)
+const recFor = (k) => (FINGER_DEFAULTS[S.finger] || {})[k] ?? FIELDS[k].def;
+const isRec = (k) => Math.abs(S.values[k] - recFor(k)) < 1e-6;
 
 // ------------------------------------------------------------------ parameters for the generator
 function params() {
@@ -68,7 +75,7 @@ function fieldRow(k) {
   const isAngle = f.kind === "angle";
   const units = isAngle ? `<span class="unit-fixed">deg</span>` :
     `<select aria-label="Unit for ${f.label}" data-unit>${Object.keys(UNITS).map(u => `<option value="${u}">${u}</option>`).join("")}</select>`;
-  const rec = k === "wall" ? `<span class="rec">Recommended 1.5 mm</span>` : "";
+  const rec = SETTINGS.includes(k) ? `<span class="rec"><span data-rec></span><button type="button" class="rec-use" data-use hidden>Use it</button></span>` : "";
   row.innerHTML = `
     <button class="illo" type="button" aria-label="Enlarge the drawing for ${f.label}"></button>
     <div>
@@ -93,6 +100,13 @@ function fieldRow(k) {
     if (document.activeElement !== num) num.value = u ? shown.toFixed(digitsFor(u, mm)) : Math.round(shown);
     range.style.setProperty("--fill", `${((shown - lo) / (hi - lo)) * 100}%`);
     if (sel) sel.value = u;
+    const recEl = $("[data-rec]", row);
+    if (recEl) {
+      const same = isRec(k);
+      recEl.textContent = `Recommended ${fmt(k, recFor(k))}`;
+      row.classList.toggle("is-rec", same);
+      $("[data-use]", row).hidden = same;
+    }
     $(".illo", row).innerHTML = illustration(f.illo, fmt(k, mm));
     const bad = mm < f.min - 1e-9 || mm > f.max + 1e-9;
     row.classList.toggle("bad", bad);
@@ -113,6 +127,8 @@ function fieldRow(k) {
   num.addEventListener("blur", sync);
   if (sel) sel.addEventListener("change", () => { S.units[k] = sel.value; $("#unit-all").value = ""; save(); sync(); });
   $(".illo", row).addEventListener("click", () => openZoom(k));
+  const use = $("[data-use]", row);
+  if (use) use.addEventListener("click", () => { S.values[k] = recFor(k); save(); sync(); changed(); });
   sync();
   return row;
 }
@@ -139,8 +155,9 @@ function renderForm() {
   angles.append(fieldRow("dip_angle"), kitNote("splint"), fieldRow("guard_angle"), kitNote("guard"));
 
   const build = $("#build-fields");
-  build.append(fieldRow("wall"), fieldRow("clearance"), toggleRow("perforate", "Ventilation holes", "Holes all over the splint for airflow and drying. They're kept away from rims, the bend at the knuckle and the guard slot so the splint stays strong."),
-    holeShapeRow(), fieldRow("hole_d"), fieldRow("hole_pitch"));
+  build.append(toggleRow("perforate", "Ventilation holes", "Holes all over the splint for airflow and drying. They're kept away from rims, the bend at the knuckle and the guard slot so the splint stays strong. Recommended: on."),
+    holeShapeRow());
+  $("#adv-build").append(fieldRow("wall"), fieldRow("clearance"), fieldRow("hole_d"), fieldRow("hole_pitch"));
 
   const adv = $("#adv-fields");
   adv.append(fieldRow("slot_clearance"), fieldRow("slot_taper"), fieldRow("detent"));
@@ -159,6 +176,8 @@ function renderForm() {
     }));
   });
   applyChoices();
+  // Advanced starts closed, unless something in it has been changed from the recommended value
+  $("#adv").open = ADVANCED.some(k => !isRec(k));
 }
 
 function kitNote(which) {
@@ -174,7 +193,7 @@ function kitNote(which) {
 function toggleRow(key, label, how) {
   const d = document.createElement("div");
   d.className = "toggle-row";
-  d.innerHTML = `<div><strong>${label}</strong><p class="how" style="margin:.2rem 0 0">${how}</p></div><span class="switch"><input type="checkbox" role="switch" aria-label="${label}" ${S[key] ? "checked" : ""}><span></span></span>`;
+  d.innerHTML = `<div><strong>${label}</strong><p class="how" style="margin:.2rem 0 0">${how}</p></div><span class="switch"><input type="checkbox" role="switch" data-toggle="${key}" aria-label="${label}" ${S[key] ? "checked" : ""}><span></span></span>`;
   $("input", d).addEventListener("change", (e) => { S[key] = e.target.checked; save(); applyChoices(); changed(); });
   return d;
 }
@@ -182,7 +201,7 @@ function toggleRow(key, label, how) {
 function holeShapeRow() {
   const d = document.createElement("div");
   d.className = "toggle-row"; d.dataset.holes = "1";
-  d.innerHTML = `<div><strong>Hole shape</strong><p class="how" style="margin:.2rem 0 0">Ovals run along the finger and open up a little more area.</p></div>
+  d.innerHTML = `<div><strong>Hole shape</strong><p class="how" style="margin:.2rem 0 0">Ovals run along the finger and open up a little more area. Recommended: round.</p></div>
     <div class="seg"><input type="radio" name="hs" id="hs-r" value="round"><label for="hs-r">Round</label><input type="radio" name="hs" id="hs-o" value="oval"><label for="hs-o">Oval</label></div>`;
   d.querySelectorAll("input").forEach(r => { r.checked = r.value === S.hole_shape; r.addEventListener("change", () => { S.hole_shape = r.value; save(); changed(); }); });
   return d;
@@ -191,6 +210,59 @@ function holeShapeRow() {
 function refreshAll() {
   document.querySelectorAll(".field[data-key]").forEach(r => r._sync && r._sync());
   document.querySelectorAll("input[name=finger]").forEach(r => r.checked = r.value === S.finger);
+  document.querySelectorAll("[data-toggle]").forEach(c => c.checked = !!S[c.dataset.toggle]);
+  document.querySelectorAll("input[name=hs]").forEach(r => r.checked = r.value === S.hole_shape);
+}
+
+// ------------------------------------------------------------------ save / load measurements
+const r2 = (x) => Math.round(x * 100) / 100;
+function measurementsFile() {
+  const pick = (keys) => Object.fromEntries(keys.map(k => [k, r2(S.values[k])]));
+  return {
+    openmallet: "measurements", version: 1, saved: new Date().toISOString().slice(0, 10),
+    note: "Lengths in millimetres, angles in degrees. Load this file in the OpenMallet Splint Lab.",
+    finger: S.finger,
+    measurements: pick(DIMS),
+    settings: pick(SETTINGS),
+    choices: { kit: S.kit, guard: S.guard, slot: S.slot, perforate: S.perforate, hole_shape: S.hole_shape },
+  };
+}
+function saveMeasurements() {
+  const blob = new Blob([JSON.stringify(measurementsFile(), null, 2) + "\n"], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `openmallet_measurements_${S.finger}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  loadMsg(`Saved ${a.download}. Load it here next time to skip the measuring.`);
+}
+function loadMsg(t, bad = false) { const m = $("#m-msg"); m.textContent = t; m.classList.toggle("bad", bad); }
+async function loadMeasurements(file) {
+  let d;
+  try { d = JSON.parse(await file.text()); } catch { return loadMsg("That file isn't a measurements file. Pick the .json file the Splint Lab saved.", true); }
+  // our own file, or the params.json that comes inside the STL zip
+  const vals = d && d.openmallet === "measurements" ? { ...(d.measurements || {}), ...(d.settings || {}) } : d;
+  let n = 0;
+  for (const [k, v] of Object.entries(vals || {})) {
+    if (FIELDS[k] && Number.isFinite(+v)) { S.values[k] = +v; n++; }
+  }
+  if (!n) return loadMsg("No measurements found in that file.", true);
+  if (["index", "middle", "ring", "pinky"].includes(d.finger)) S.finger = d.finger;
+  const c = d.choices || {};
+  if (["single", "kit"].includes(c.kit)) S.kit = c.kit;
+  if (["none", "one", "kit"].includes(c.guard)) S.guard = c.guard;
+  if (["yes", "no"].includes(c.slot)) S.slot = c.slot;
+  if (typeof (c.perforate ?? d.perforate) === "boolean") S.perforate = c.perforate ?? d.perforate;
+  if (["round", "oval"].includes(c.hole_shape ?? d.hole_shape)) S.hole_shape = c.hole_shape ?? d.hole_shape;
+  if (d.openmallet !== "measurements" && typeof d.guard === "boolean") {      // params.json
+    S.guard = d.guard ? (d.guard_kit ? "kit" : "one") : "none";
+    S.kit = d.splint_kit ? "kit" : "single";
+    S.slot = d.slot || d.guard ? "yes" : "no";
+  }
+  save(); refreshAll(); applyChoices();
+  if (ADVANCED.some(k => !isRec(k))) $("#adv").open = true;
+  loadMsg(`Loaded your ${S.finger} finger measurements${d.saved ? ` from ${d.saved}` : ""}.`);
+  changed();
 }
 
 function applyChoices() {
@@ -358,6 +430,9 @@ $("#next").addEventListener("click", () => {
   sessionStorage.setItem("openmallet.order", JSON.stringify(order));
   location.href = "download.html";
 });
+
+$("#m-save").addEventListener("click", saveMeasurements);
+$("#m-load").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) loadMeasurements(f); });
 
 // placeholder drawing in the empty stage
 $("#placeholder-illo").innerHTML = illustration({ view: "side", dim: "a_dip" }, "");
