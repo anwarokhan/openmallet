@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | OpenMallet</title>
+<meta name="description" content="Send a message about OpenMallet, with photos or files attached.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="index.html#mallet-finger">Mallet finger</a>
+    <a class="hide-sm" href="index.html#story">The story</a>
+    <a class="hide-sm" href="print-guide.html">Print guide</a>
+    <a class="hide-sm" href="reviews.html">Reviews</a>
+    <a class="hide-sm" href="contact.html" aria-current="page">Contact</a>
+    <a href="creator.html">Splint Lab</a>
+    <a class="nav-gh" href="https://github.com/anwarokhan/openmallet" title="OpenMallet on GitHub" aria-label="OpenMallet on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </nav>
+</div></header>
+<main id="main">
+<section class="section page-head">
+  <div class="wrap">
+    <h1>Contact</h1>
+    <p class="lede">Questions about fitting or printing, a splint that isn't working, or an idea for the project. Send me a message and it goes straight to my inbox.</p>
+  </div>
+</section>
+<section class="section ct-body">
+  <div class="wrap ct-layout">
+    <div class="ct-side">
+      <h2>Email</h2>
+      <p><a class="ct-mail" href="mailto:akelicopter@gmail.com">akelicopter@gmail.com</a></p>
+      <p>Write to me there directly, or use the form. Either way I'll get back to you by email.</p>
+      <h2>Found a bug?</h2>
+      <p>If something on the site or in the generator is broken, you can also <a href="https://github.com/anwarokhan/openmallet/issues">open an issue on GitHub</a>, where anyone can follow the fix.</p>
+      <h2>Printed one?</h2>
+      <p>Tell everyone how it went on the <a href="reviews.html#write">reviews page</a>.</p>
+    </div>
+
+    <form class="form card-form" id="contact-form" novalidate>
+      <h2>Send a message</h2>
+      <div class="frow two">
+        <div>
+          <label for="ct-name">Your name</label>
+          <input id="ct-name" name="name" required maxlength="80" autocomplete="name">
+        </div>
+        <div>
+          <label for="ct-email">Your email</label>
+          <input id="ct-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="So I can reply">
+        </div>
+      </div>
+      <div class="frow">
+        <label for="ct-message">Message</label>
+        <textarea id="ct-message" name="message" required maxlength="5000" rows="8"></textarea>
+      </div>
+      <div class="frow">
+        <span class="label">Attachments <span class="opt">optional</span></span>
+        <ul class="file-list" id="ct-file-list"></ul>
+        <label class="btn small ghost" id="ct-file-btn" for="ct-files">Attach files</label>
+        <input type="file" id="ct-files" multiple class="vh">
+        <span class="hint">Photos, STLs, screenshots. Up to 5 files, 18 MB total. <span id="ct-file-total"></span></span>
+      </div>
+      <input class="vh" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit">Send message</button>
+      <p class="form-status" id="contact-status" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>OpenMallet is an open-source, experimental project. It isn't a medical device and hasn't been reviewed by medical professionals. Check with your doctor or hand therapist before using any splint.</p>
+  <ul class="foot-links">
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="https://github.com/anwarokhan/openmallet">Source on GitHub</a></li>
+    <li><a href="https://spfmakerclub.wordpress.com/2024/01/16/mallet-finger-splint/">The original build on my Maker Club blog</a></li>
+  </ul>
+</div></footer>
+<script type="module" src="assets/js/contact.js"></script>
+</body>
+</html>

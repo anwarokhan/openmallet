@@ -14,10 +14,13 @@
 <header class="site-head"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
   <nav class="nav" aria-label="Main">
-    <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
+    <a class="hide-sm" href="index.html#mallet-finger">Mallet finger</a>
     <a class="hide-sm" href="index.html#story">The story</a>
     <a class="hide-sm" href="print-guide.html">Print guide</a>
-    <a href="creator.html" >Splint Lab</a>
+    <a class="hide-sm" href="reviews.html">Reviews</a>
+    <a class="hide-sm" href="contact.html">Contact</a>
+    <a href="creator.html">Splint Lab</a>
+    <a class="nav-gh" href="https://github.com/anwarokhan/openmallet" title="OpenMallet on GitHub" aria-label="OpenMallet on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   </nav>
 </div></header>
 <main id="main">
@@ -60,6 +63,19 @@
   </div>
 </section>
 
+<section class="review-strip" aria-label="Reviews">
+  <div class="wrap rs-inner">
+    <h2 class="rs-title"><a href="reviews.html">Reviews</a></h2>
+    <div class="rs-track" id="rs-track" aria-live="polite">
+      <p class="rs-empty">No reviews yet. Printed a splint? <a href="reviews.html#write">Be the first to review it.</a></p>
+    </div>
+    <div class="rs-side">
+      <div class="rs-dots" id="rs-dots"></div>
+      <a class="btn small ghost" href="reviews.html">All reviews</a>
+    </div>
+  </div>
+</section>
+
 <section class="scrolly night" id="how" aria-label="How the splint fits together">
   <div class="wrap scrolly-grid">
     <div class="scrolly-sticky"><div class="scrolly-stage" id="scrolly-stage"></div></div>
@@ -93,7 +109,7 @@
       <p>The first model was more or less his doctor's splint redrawn in CAD and printed in PLA. It looked fine on the screen. On his hand it was thick and stiff, and it held two joints when only one was hurt. So I cut it back to just the last joint and printed it again. Then I did that again.</p>
       <p>Picking a material turned into its own experiment. PLA printed easily and held the finger straight, but it was hard against his skin and had no give when he knocked it on something. I tried TPU next, figuring soft would mean comfortable. It was, but it bent so easily it barely held the joint, and making it thick enough to stay stiff brought the bulk right back. PETG landed in between, with a little flex, tough enough to wear all day and get wet, and still stiff enough to do the job. Somewhere along the way I started putting holes in everything too, because a solid shell holds sweat in.</p>
       <p>After that came the guard, a separate piece that slides into a slot on the back of the splint and stops the middle knuckle from bending too far. I made it removable so he could stop wearing it once he didn't need it.</p>
-      <p>I'd never really iterated on anything before this. I'd design a part, print it and move on. This time, every print went on his hand and came back with notes: too tight here, rubbing there, slipping when he moved a certain way. I'd fix those in Fusion that night and print the next one in the morning. By the time he was happy with it, the file was on version 42.</p>
+      <p>I'd never really iterated on anything before this. I'd design a part, print it and move on. This time, every print went on his hand and came back with notes: too tight here, rubbing there, slipping when he moved a certain way. I'd fix those in Fusion that night and print the next one in the morning. By the time he was happy with it, the file was on version 42. I wrote up that first round on my <a href="https://spfmakerclub.wordpress.com/2024/01/16/mallet-finger-splint/">Maker Club blog</a> in January 2024.</p>
       <p>Then it sat for almost three years. When I opened it again, I could barely edit it. Every change was patched on top of the one before, and every dimension was his finger's.</p>
       <p>That's where OpenMallet comes from. Mallet finger is common, and the splints you can buy come in a handful of sizes. What made my dad's splint work was that it was measured to him, and that part doesn't have to be done by hand anymore. I measured every dimension off his last splint and rebuilt the whole thing as a generator. You type in your own measurements, it builds a splint around your finger, and you print it yourself in PETG.</p>
       <p>It isn't a medical device, and no doctor has reviewed it. If you print one and something's off, <a href="https://github.com/anwarokhan/openmallet/issues">open an issue on GitHub</a> and tell me what. That's how every version so far got better.</p>
@@ -129,8 +145,14 @@
 </main>
 <footer class="site-foot"><div class="wrap">
   <p>OpenMallet is an open-source, experimental project. It isn't a medical device and hasn't been reviewed by medical professionals. Check with your doctor or hand therapist before using any splint.</p>
-  <p><a href="https://github.com/anwarokhan/openmallet">Source on GitHub</a></p>
+  <ul class="foot-links">
+    <li><a href="reviews.html">Reviews</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="https://github.com/anwarokhan/openmallet">Source on GitHub</a></li>
+    <li><a href="https://spfmakerclub.wordpress.com/2024/01/16/mallet-finger-splint/">The original build on my Maker Club blog</a></li>
+  </ul>
 </div></footer>
 <script type="module" src="assets/js/home.js"></script>
+<script type="module" src="assets/js/strip.js"></script>
 </body>
 </html>

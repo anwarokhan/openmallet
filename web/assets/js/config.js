@@ -17,4 +17,6 @@ export const CONFIG = {
     { id: "A1M", label: "A1 mini", enclosed: false, asa: false },
   ],
   repoUrl: "https://github.com/anwarokhan/openmallet",
+  // Reviews + contact backend (Google Apps Script web app, see /backend). Empty = forms switched off.
+  apiUrl: "",
 };
