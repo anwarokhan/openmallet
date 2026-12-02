@@ -176,8 +176,8 @@ function renderForm() {
     }));
   });
   applyChoices();
-  // Advanced starts closed, unless something in it has been changed from the recommended value
-  $("#adv").open = ADVANCED.some(k => !isRec(k));
+  // Advanced always starts closed; only the person opens it
+  $("#adv").open = false;
 }
 
 function kitNote(which) {
@@ -260,7 +260,6 @@ async function loadMeasurements(file) {
     S.slot = d.slot || d.guard ? "yes" : "no";
   }
   save(); refreshAll(); applyChoices();
-  if (ADVANCED.some(k => !isRec(k))) $("#adv").open = true;
   loadMsg(`Loaded your ${S.finger} finger measurements${d.saved ? ` from ${d.saved}` : ""}.`);
   changed();
 }
