@@ -44,8 +44,8 @@ const isRec = (k) => Math.abs(S.values[k] - recFor(k)) < 1e-6;
 // Every setting (angles and Advanced too) starts on its recommended value. Only the
 // measurements are remembered between visits, or loaded from a measurements file.
 const resetSettings = () => { for (const k of SETTINGS) S.values[k] = recFor(k); };
-resetSettings();
 S.perforate = true; S.hole_shape = "round";
+resetSettings();
 
 // ------------------------------------------------------------------ parameters for the generator
 function params() {
@@ -252,14 +252,12 @@ async function loadMeasurements(file) {
   let d;
   try { d = JSON.parse(await file.text()); } catch { return loadMsg("That file isn't a measurements file. Pick the .json file the Splint Lab saved.", true); }
   // our own file, or the params.json that comes inside the STL zip
-  const vals = d && d.openmallet === "measurements" ? { ...(d.measurements || {}), ...(d.settings || {}) } : d;
-  // older files stored centre-to-centre hole spacing; convert it to the gap between holes
-  if (vals && vals.hole_gap == null && Number.isFinite(+vals.hole_pitch)) {
-    vals.hole_gap = Math.round((+vals.hole_pitch - (+vals.hole_d || S.values.hole_d)) * 100) / 100;
-  }
+  // Only the measurements come from the file. Settings (angles and Advanced) always start on
+  // the current recommended values, so an old file can't bring back outdated ones.
+  const vals = d && d.openmallet === "measurements" ? (d.measurements || {}) : d;
   let n = 0;
   for (const [k, v] of Object.entries(vals || {})) {
-    if (FIELDS[k] && Number.isFinite(+v)) { S.values[k] = +v; n++; }
+    if (FIELDS[k] && !SETTINGS.includes(k) && Number.isFinite(+v)) { S.values[k] = +v; n++; }
   }
   if (!n) return loadMsg("No measurements found in that file.", true);
   if (["index", "middle", "ring", "pinky"].includes(d.finger)) S.finger = d.finger;
@@ -274,6 +272,7 @@ async function loadMeasurements(file) {
     S.kit = d.splint_kit ? "kit" : "single";
     S.slot = d.slot || d.guard ? "yes" : "no";
   }
+  resetSettings();
   save(); refreshAll(); applyChoices();
   loadMsg(`Loaded your ${S.finger} finger measurements${d.saved ? ` from ${d.saved}` : ""}.`);
   changed();
