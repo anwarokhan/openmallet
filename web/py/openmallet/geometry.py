@@ -686,9 +686,30 @@ class GuardModel:
         self.arm_r = self.arm_t
         self.rail_bot = sp.z_bottom - self.arm_t - 0.9
         self.Q1 = np.array([x_rail, 0.0, self.rail_bot])
-        self.K = self.P + bis * max(Rk + t + self.arm_t + 1.4, x_rail * 0.95)
         Rm = float(self.tube.mean_mid_radius(np.array([0.0]))[0])
         self.Q2 = self.P + g * (self.s0 + 5.0) + e * (Rm + 0.2)
+        # Bridge over the knuckle: only as high as it needs to be. The knuckle sticks out
+        # more the further it's bent, so a 10 deg guard gets a low, nearly flat bridge
+        # close to the skin, and a 30 deg guard a taller arch.
+        R_knuckle = max(p.mid_depth, p.prox_depth) * df + c + 0.06 * g_deg
+        r_need = R_knuckle + 1.0 + self.arm_t
+        # straight from the rail to the shell, pushed out only where it would touch the
+        # knuckle, then smoothed so the bend is gentle
+        n = 41
+        ts = np.linspace(0, 1, n)[:, None]
+        pts = (1 - ts) * self.Q1 + ts * self.Q2
+        for _ in range(6):
+            v = pts - self.P
+            r = np.hypot(v[:, 0], v[:, 2])
+            near = (r < r_need) & ((v @ bis) > -2.0)
+            pts[near] = self.P + v[near] / r[near, None] * r_need
+            pts[1:-1] = (pts[:-2] + 2 * pts[1:-1] + pts[2:]) / 4
+        v = pts - self.P
+        r = np.hypot(v[:, 0], v[:, 2])
+        near = (r < r_need) & ((v @ bis) > -2.0)
+        pts[near] = self.P + v[near] / r[near, None] * r_need
+        self.arm_pts = pts
+        self.K = pts[int(np.argmax(pts @ bis))]
 
         self.holes = None
         if p.perforate:
@@ -721,7 +742,7 @@ class GuardModel:
         rail = self._rail(P)
         hw = min(self.sp.boss_half, 3.2)
         # the arm follows a smooth quadratic curve from the rail, over the knuckle, onto the shell
-        pts = [(1 - t) ** 2 * self.Q1 + 2 * (1 - t) * t * self.K + t ** 2 * self.Q2 for t in np.linspace(0, 1, 17)]
+        pts = list(self.arm_pts)
         arm = flat_bar(P, pts[0], pts[1], hw, self.arm_t, 1.5)
         for a_, b_ in zip(pts[1:-1], pts[2:]):
             arm = smin(arm, flat_bar(P, a_, b_, hw, self.arm_t, 1.5), 1.2)
