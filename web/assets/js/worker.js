@@ -1,0 +1,74 @@
+// Runs the Python generator (generator/openmallet) inside Pyodide, off the main thread.
+let py = null;
+let ready = null;
+
+async function boot(cfg) {
+  const { loadPyodide } = await import(new URL("pyodide.mjs", new URL(cfg.pyodideIndex, self.location.href)).href);
+  py = await loadPyodide({ indexURL: new URL(cfg.pyodideIndex, self.location.href).href });
+  postMessage({ type: "status", text: "Loading numpy" });
+  await py.loadPackage("numpy");
+  py.FS.mkdirTree("/pkg/openmallet");
+  for (const f of cfg.pyFiles) {
+    const r = await fetch(cfg.pyBase + f);
+    if (!r.ok) throw new Error("Couldn't load generator file " + f);
+    py.FS.writeFile("/pkg/openmallet/" + f, new Uint8Array(await r.arrayBuffer()));
+  }
+  await py.runPythonAsync(`
+import sys; sys.path.insert(0, "/pkg")
+import numpy as np, json
+from openmallet import SplintParams, build_parts, validate
+from openmallet.geometry import FingerModel
+from openmallet.generate import _mesh
+from openmallet.mesher import stl_bytes
+
+def om_build(js_params, step, which, finger):
+    p = SplintParams.from_dict(json.loads(js_params))
+    problems = validate(p)
+    if problems:
+        return {"error": problems}
+    parts = build_parts(p, step=step, which=which)
+    out = []
+    for q in parts:
+        out.append({"name": q["name"], "kind": q["kind"], "angle": q["angle"], "holes": q["holes"],
+                    "verts": q["verts"].astype(np.float32).ravel(), "faces": q["faces"].astype(np.uint32).ravel()})
+    if finger:
+        fm = FingerModel(p)
+        v, f = _mesh(fm, max(step, 0.45))
+        v = v.copy(); v[:, 2] -= fm.sp.z_bottom
+        out.append({"name": "finger", "kind": "finger", "angle": 0, "holes": 0,
+                    "verts": v.astype(np.float32).ravel(), "faces": f.astype(np.uint32).ravel()})
+    return {"parts": out}
+
+def om_stl(js_params, step):
+    p = SplintParams.from_dict(json.loads(js_params))
+    return [(q["name"], stl_bytes(q["verts"], q["faces"], q["name"])) for q in build_parts(p, step=step)]
+`);
+}
+
+onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.type === "init") {
+      postMessage({ type: "status", text: "Starting Python" });
+      ready = boot(m.cfg);
+      await ready;
+      postMessage({ type: "ready" });
+      return;
+    }
+    await ready;
+    if (m.type === "build") {
+      const t0 = performance.now();
+      const res = py.globals.get("om_build")(JSON.stringify(m.params), m.step, m.which, true).toJs({ dict_converter: Object.fromEntries });
+      if (res.error) { postMessage({ type: "invalid", id: m.id, problems: res.error }); return; }
+      const parts = res.parts.map(p => ({ ...p, verts: new Float32Array(p.verts), faces: new Uint32Array(p.faces) }));
+      postMessage({ type: "built", id: m.id, parts, ms: performance.now() - t0 },
+        parts.flatMap(p => [p.verts.buffer, p.faces.buffer]));
+    } else if (m.type === "stl") {
+      const files = py.globals.get("om_stl")(JSON.stringify(m.params), m.step).toJs();
+      const out = files.map(([name, bytes]) => ({ name, bytes: new Uint8Array(bytes) }));
+      postMessage({ type: "stl", id: m.id, files: out }, out.map(f => f.bytes.buffer));
+    }
+  } catch (err) {
+    postMessage({ type: "error", id: m.id, text: String(err && err.message || err) });
+  }
+};

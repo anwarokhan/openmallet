@@ -18,7 +18,6 @@ from .mesher import mesh_sdf, taubin_smooth, weld, stl_bytes
 def _mesh(model, step, smooth=True, progress=None):
     lo, hi = model.bounds()
     v, f = mesh_sdf(model.sdf, lo, hi, step=step, progress=progress)
-    v, f = weld(v, f, tol=step * 1e-3)
     if smooth:
         v = taubin_smooth(v, f, iters=3)
     return v, f

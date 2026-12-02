@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping and payment | OpenMallet</title>
+<meta name="description" content="Shipping and payment.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
+    <a class="hide-sm" href="index.html#story">The story</a>
+    <a href="creator.html" >Splint creator</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap">
+  <ol class="crumbs" aria-label="Order steps"><li><a href="creator.html">Your splint</a></li><li><a href="cart.html">Review</a></li><li aria-current="step">Shipping and payment</li></ol>
+  <div class="order">
+    <section>
+      <h1 style="font-size:var(--t-2xl)">Shipping</h1>
+      <form class="form" id="ship" novalidate>
+        <label>Full name<input name="name" autocomplete="name" required></label>
+        <label>Address<input name="line1" autocomplete="address-line1" required></label>
+        <label>Apartment, suite, etc. (optional)<input name="line2" autocomplete="address-line2"></label>
+        <div class="row2">
+          <label>City<input name="city" autocomplete="address-level2" required></label>
+          <label>State<input name="state" autocomplete="address-level1" required></label>
+        </div>
+        <div class="row2">
+          <label>ZIP code<input name="zip" autocomplete="postal-code" inputmode="numeric" required></label>
+          <label>Country<select name="country" autocomplete="country"><option value="US">United States</option></select></label>
+        </div>
+        <p class="err" id="ship-err" hidden></p>
+        <button class="btn" type="submit" id="pay">Continue to payment</button>
+        <p class="hint" id="pay-note" hidden>Card payment isn't switched on yet. Your order details are saved on this device, and nothing has been charged.</p>
+      </form>
+    </section>
+    <section>
+      <h2 style="font-size:var(--t-lg)">Order summary</h2>
+      <ul class="lines" id="lines"></ul>
+    </section>
+  </div>
+</main>
+<script type="module" src="assets/js/checkout.js"></script>
+</body>
+</html>

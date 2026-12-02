@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review your order | OpenMallet</title>
+<meta name="description" content="Review your custom splint order.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
+    <a class="hide-sm" href="index.html#story">The story</a>
+    <a href="creator.html" >Splint creator</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap">
+  <ol class="crumbs" aria-label="Order steps"><li><a href="creator.html">Your splint</a></li><li aria-current="step">Review</li><li>Shipping and payment</li></ol>
+  <div id="cart-empty" class="empty" hidden>
+    <h1>Nothing here yet</h1>
+    <p>Build a splint in the creator first. Your measurements and choices carry over to this page.</p>
+    <a class="btn" href="creator.html">Open the splint creator</a>
+  </div>
+  <div class="order" id="cart">
+    <section>
+      <h1 style="font-size:var(--t-2xl)">Review your order</h1>
+      <ul class="lines" id="lines"></ul>
+      <div class="fit-card">
+        <h3>Your fit</h3>
+        <dl id="fit"></dl>
+        <p style="margin:.8rem 0 0"><a href="creator.html">Change something</a></p>
+      </div>
+    </section>
+    <section>
+      <h2 style="font-size:var(--t-lg)">Your details</h2>
+      <form class="form" id="details" novalidate>
+        <label>Email<input type="email" name="email" autocomplete="email" required><span class="hint">We'll send your order confirmation and print updates here.</span></label>
+        <div class="row2">
+          <label>First name<input name="first" autocomplete="given-name" required></label>
+          <label>Last name<input name="last" autocomplete="family-name" required></label>
+        </div>
+        <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel"></label>
+        <label>Which hand?<select name="hand"><option>Right</option><option>Left</option></select></label>
+        <label>Anything we should know? (optional)<textarea name="notes" rows="3" placeholder="For example: my finger is still swollen, or my doctor wants it straight."></textarea></label>
+        <label class="check"><input type="checkbox" name="ack" required><span>I understand this is an experimental splint that hasn't been reviewed by medical professionals, and I'll check with my doctor before using it.</span></label>
+        <p class="err" id="details-err" hidden></p>
+        <button class="btn" type="submit">Next: shipping and payment</button>
+      </form>
+    </section>
+  </div>
+</main>
+<script type="module" src="assets/js/cart.js"></script>
+</body>
+</html>

@@ -11,7 +11,6 @@ import io
 import math
 import struct
 import numpy as np
-from skimage.measure import marching_cubes
 
 
 def mesh_sdf(sdf, lo, hi, step=0.2, block=16, chunk=400_000, progress=None):
@@ -50,9 +49,133 @@ def mesh_sdf(sdf, lo, hi, step=0.2, block=16, chunk=400_000, progress=None):
 
     # pad so the mesh is closed even if something touches the box
     vol = np.pad(vol, 1, constant_values=reach)
-    verts, faces, _, _ = marching_cubes(vol, level=0.0, spacing=(step, step, step))
-    verts = verts + lo - step
+    verts, faces = surface_nets(vol)
+    verts, faces = split_nonmanifold(verts, faces)
+    verts = verts * step + lo - step
     return verts.astype(np.float32), faces.astype(np.int32)
+
+
+def surface_nets(vol):
+    """Naive surface nets, fully vectorised in numpy (no scikit-image needed, so it runs in
+    the browser under Pyodide). One vertex per cell that straddles the surface, placed at the
+    average of its edge crossings; one quad per grid edge that crosses the surface.
+    Returns vertices in grid units and triangles wound so normals point out of the solid."""
+    nx, ny, nz = vol.shape
+    cx, cy, cz = nx - 1, ny - 1, nz - 1
+    ins = vol < 0
+    cell_ids, cell_pos, quads = [], [], []
+    axes = ((0, 1, 2), (1, 2, 0), (2, 0, 1))
+    for a, b, c in axes:
+        sl0 = [slice(None)] * 3; sl1 = [slice(None)] * 3
+        sl0[a] = slice(0, -1); sl1[a] = slice(1, None)
+        v0 = vol[tuple(sl0)]; v1 = vol[tuple(sl1)]
+        cross = ins[tuple(sl0)] != ins[tuple(sl1)]
+        e = np.nonzero(cross)
+        if len(e[0]) == 0:
+            continue
+        e = np.stack(e, 1)
+        f0 = v0[cross].astype(np.float64); f1 = v1[cross].astype(np.float64)
+        t = f0 / (f0 - f1)
+        pos = e.astype(np.float64)
+        pos[:, a] += t
+        # the four cells around this edge, in counter-clockwise order about +axis a
+        offs = ((-1, -1), (0, -1), (0, 0), (-1, 0))
+        ring = []
+        ok = np.ones(len(e), bool)
+        for ob, oc in offs:
+            ci = e.copy()
+            ci[:, b] += ob; ci[:, c] += oc
+            ok &= (ci[:, b] >= 0) & (ci[:, c] >= 0) & (ci[:, b] < (cx, cy, cz)[b]) & (ci[:, c] < (cx, cy, cz)[c])
+            ok &= ci[:, a] < (cx, cy, cz)[a]
+            ring.append(ci)
+        for ci in ring:
+            cell_ids.append(np.ravel_multi_index(np.clip(ci, 0, None)[ok].T, (cx, cy, cz)))
+            cell_pos.append(pos[ok])
+        q = np.stack([np.ravel_multi_index(np.clip(ci, 0, None)[ok].T, (cx, cy, cz)) for ci in ring], 1)
+        flip = ins[tuple(sl0)][cross][ok]          # inside at the low end -> outward is +a
+        q[~flip] = q[~flip][:, ::-1]
+        quads.append(q)
+    ids = np.concatenate(cell_ids)
+    pos = np.concatenate(cell_pos)
+    uniq, inv = np.unique(ids, return_inverse=True)
+    inv = inv.reshape(-1)
+    acc = np.zeros((len(uniq), 3)); cnt = np.zeros(len(uniq))
+    np.add.at(acc, inv, pos); np.add.at(cnt, inv, 1)
+    verts = acc / cnt[:, None]
+    Q = np.searchsorted(uniq, np.concatenate(quads))
+    # split each quad along its shorter diagonal
+    p0, p1, p2, p3 = (verts[Q[:, i]] for i in range(4))
+    d02 = np.einsum("ij,ij->i", p0 - p2, p0 - p2)
+    d13 = np.einsum("ij,ij->i", p1 - p3, p1 - p3)
+    use02 = d02 <= d13
+    t1 = np.where(use02[:, None], Q[:, [0, 1, 2]], Q[:, [0, 1, 3]])
+    t2 = np.where(use02[:, None], Q[:, [0, 2, 3]], Q[:, [1, 2, 3]])
+    faces = np.concatenate([t1, t2])
+    return verts, faces
+
+
+def split_nonmanifold(verts, faces):
+    """Where two sheets of surface share an edge (an edge used by 4 triangles), give each
+    sheet its own copies of the shared vertices so the mesh is a clean 2-manifold."""
+    verts = np.asarray(verts, float)
+    faces = np.asarray(faces).copy()
+    nf = len(faces)
+    e = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+    es = np.sort(e, axis=1)
+    key = es[:, 0].astype(np.int64) * (len(verts) + 1) + es[:, 1]
+    uk, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    if not (cnt > 2).any():
+        return verts, faces
+    fn = np.cross(verts[faces[:, 1]] - verts[faces[:, 0]], verts[faces[:, 2]] - verts[faces[:, 0]])
+    fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
+    # extra links: pair the triangles on each bad edge into two sheets
+    links = []
+    for ek in np.nonzero(cnt > 2)[0]:
+        rows = np.nonzero(inv == ek)[0]
+        fs = rows % nf
+        fwd = [f for r, f in zip(rows, fs) if e[r, 0] < e[r, 1]]
+        bwd = [f for r, f in zip(rows, fs) if e[r, 0] > e[r, 1]]
+        if len(fwd) != 2 or len(bwd) != 2:
+            continue
+        s1 = fn[fwd[0]] @ fn[bwd[0]] + fn[fwd[1]] @ fn[bwd[1]]
+        s2 = fn[fwd[0]] @ fn[bwd[1]] + fn[fwd[1]] @ fn[bwd[0]]
+        if s1 >= s2:
+            links += [(fwd[0], bwd[0]), (fwd[1], bwd[1])]
+        else:
+            links += [(fwd[0], bwd[1]), (fwd[1], bwd[0])]
+    edge_ok = cnt[inv] == 2
+    bad_verts = np.unique(es[cnt[inv] > 2])
+    vlist = list(verts)
+    for vtx in bad_verts:
+        fi = np.nonzero((faces == vtx).any(axis=1))[0]
+        parent = {int(f): int(f) for f in fi}
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        by_other = {}
+        for f in fi:
+            for k in range(3):
+                a_, b_ = faces[f, k], faces[f, (k + 1) % 3]
+                if vtx in (a_, b_) and edge_ok[f + nf * k]:
+                    by_other.setdefault(b_ if a_ == vtx else a_, []).append(int(f))
+        for lst in by_other.values():
+            for f in lst[1:]:
+                parent[find(f)] = find(lst[0])
+        for f1, f2 in links:
+            if f1 in parent and f2 in parent:
+                parent[find(f1)] = find(f2)
+        groups = {}
+        for f in fi:
+            groups.setdefault(find(int(f)), []).append(int(f))
+        for g in list(groups.values())[1:]:
+            vlist.append(verts[vtx])
+            nid = len(vlist) - 1
+            for f in g:
+                faces[f][faces[f] == vtx] = nid
+    return np.asarray(vlist), faces
 
 
 def _eval(sdf, pts, chunk):

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splint creator | OpenMallet</title>
+<meta name="description" content="Measure your finger and generate a custom-fit, perforated mallet finger splint in 3D.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
+    <a class="hide-sm" href="index.html#story">The story</a>
+    <a href="creator.html" aria-current="page">Splint creator</a>
+  </nav>
+</div></header>
+<main id="main">
+<section class="wrap creator-head">
+  <h1>Make a splint for your finger</h1>
+  <p class="lede">Pick what you need, measure your finger with calipers, and see your splint in 3D before you order. Every measurement has a drawing that shows where the caliper goes.</p>
+
+  <div class="choices">
+    <fieldset class="choice">
+      <legend>Splint</legend>
+      <div class="seg" role="radiogroup">
+        <input type="radio" name="kit" id="kit-single" value="single" checked><label for="kit-single">One splint<small>at your chosen angle</small></label>
+        <input type="radio" name="kit" id="kit-kit" value="kit"><label for="kit-kit">Angle kit<small>4 splints to compare</small></label>
+      </div>
+    </fieldset>
+    <fieldset class="choice">
+      <legend>Knuckle guard</legend>
+      <div class="seg" role="radiogroup">
+        <input type="radio" name="guard" id="guard-none" value="none" checked><label for="guard-none">None</label>
+        <input type="radio" name="guard" id="guard-one" value="one"><label for="guard-one">Guard<small>one angle</small></label>
+        <input type="radio" name="guard" id="guard-kit" value="kit"><label for="guard-kit">Guard kit<small>4 angles</small></label>
+      </div>
+    </fieldset>
+    <fieldset class="choice">
+      <legend>Guard slot on the splint</legend>
+      <div class="seg" role="radiogroup">
+        <input type="radio" name="slot" id="slot-yes" value="yes" checked><label for="slot-yes">With slot<small>add a guard any time</small></label>
+        <input type="radio" name="slot" id="slot-no" value="no"><label for="slot-no">No slot<small>slimmest</small></label>
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<div class="wrap creator">
+  <div id="form">
+    <section class="group" aria-labelledby="g-finger">
+      <header><h2 id="g-finger">Which finger?</h2><p>Thumbs aren't supported yet. Choosing a finger fills in typical sizes to start from, but you still need to measure.</p></header>
+      <div class="toggle-row">
+        <div class="seg" role="radiogroup" id="finger-pick"></div>
+        <label style="font-size:var(--t-sm);font-weight:700;display:flex;gap:.5rem;align-items:center">All units
+          <select id="unit-all"><option value="">Mixed</option><option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option></select>
+        </label>
+      </div>
+    </section>
+    <div id="groups"></div>
+    <section class="group" aria-labelledby="g-angles">
+      <header><h2 id="g-angles">Angles</h2><p>How the splint holds your finger.</p></header>
+      <div id="angle-fields"></div>
+    </section>
+    <section class="group" aria-labelledby="g-build">
+      <header><h2 id="g-build">Walls and holes</h2><p>The defaults are tuned for PETG. Change them if you have a reason to.</p></header>
+      <div id="build-fields"></div>
+      <details class="advanced">
+        <summary>Guard joint fit (for people printing their own)</summary>
+        <div id="adv-fields"></div>
+      </details>
+    </section>
+  </div>
+
+  <aside class="stage" aria-label="3D preview">
+    <div class="panel">
+      <div class="presets" id="presets" hidden></div>
+      <div class="view" id="view">
+        <div class="placeholder" id="placeholder">
+          <div id="placeholder-illo"></div>
+          <p><strong>Your splint shows up here.</strong><br>Fill in your measurements, then build it.</p>
+        </div>
+        <div class="busy" id="busy" hidden><span class="spinner"></span><span id="busy-text">Starting the generator</span></div>
+      </div>
+      <ul class="problems" id="problems" hidden></ul>
+      <div class="bar">
+        <button class="btn small" id="build" type="button">Build my splint</button>
+        <span class="spacer"></span>
+        <button class="chip" id="t-finger" aria-pressed="true" type="button">Finger</button>
+        <button class="chip" id="t-guard" aria-pressed="true" type="button" hidden>Guard</button>
+        <button class="chip" id="t-fit" type="button">Reset view</button>
+      </div>
+      <p class="meta" id="meta">Drag to orbit, scroll or pinch to zoom, right-drag to pan.</p>
+    </div>
+  </aside>
+</div>
+</main>
+
+<div class="dock"><div class="wrap">
+  <p class="status" id="dock-status">Build your splint to continue.</p>
+  <button class="btn ghost small" id="download" type="button" disabled>Download STL files</button>
+  <button class="btn" id="dock-build" type="button">Build my splint</button>
+  <button class="btn" id="next" type="button" disabled>Next: review order</button>
+</div></div>
+
+<dialog class="zoom" id="zoom"><form method="dialog"><h3 id="zoom-title"></h3><p id="zoom-how"></p><div id="zoom-illo"></div><p style="margin-top:1rem"><button class="btn small">Close</button></p></form></dialog>
+
+<script type="module" src="assets/js/creator.js"></script>
+</body>
+</html>
