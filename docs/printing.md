@@ -8,10 +8,11 @@ These are starting points that worked for the geometry. Tune them for your filam
 |---|---|---|
 | Layer height | 0.12 mm (0.08 mm for the guard rail if you want it extra smooth) | Fine layers keep the rounded rims smooth and the dovetail accurate |
 | Wall loops | 4 | A 1.5 mm wall is about 3.5 line widths, so 4 loops make it solid perimeter all the way through, with no infill gaps around the holes |
-| Nozzle / bed | 245 to 255 °C / 70 °C | Hotter end of the PETG range helps layers bond |
-| Part cooling | 30 to 40 % | PETG bonds better with less fan, and layer adhesion matters here more than looks |
-| Outer wall speed | 60 mm/s or slower | Cleaner hole edges |
-| Seam | Back or aligned, placed on the nail side | Keeps the seam off the pad and the slot |
+| Nozzle / bed | 240 °C / 70 °C (ASA: Bambu's ASA profile) | Hot enough to bond well, cool enough not to string |
+| Part cooling | 30 to 50 % | Enough to stop stringing without weakening the layers |
+| Outer wall speed | 45 mm/s (ASA 60) | Smoother skin inside and out, cleaner hole edges |
+| Avoid crossing walls | On | Travel goes around the holes and the cavity, so no strings end up inside |
+| Seam | Back, scarf seams on all walls | Keeps the seam off the pad and leaves no bump inside |
 | Plate | Textured PEI | PETG releases cleanly when it cools |
 
 ## Orientation

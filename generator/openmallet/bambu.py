@@ -6,7 +6,10 @@ PETG HF or ASA filament, flattened into one config the way Bambu Studio stores a
 
 * 4 wall loops, so a 1.5 mm wall is solid perimeter with no infill around the holes
 * an outer brim, because a splint standing on its rim has a small footprint
-* seams placed at the back
+* seams placed at the back, scarfed on every loop so the inside has no seam bump
+* travel kept off the holes and the finger cavity, so no strings end up inside
+* PETG a little cooler with a bit more fan and a slower outer wall, for a smoother skin
+* ASA left on Bambu's settings (it gets vapor smoothed) with a wider brim against warping
 * supports only on the guard (tree, from the plate, with a PETG-friendly gap), none on the splints
 """
 from __future__ import annotations
@@ -26,6 +29,21 @@ PROCESS_OVERRIDES = {
     "enable_support": "0",
     "outer_wall_speed": "60",
     "sparse_infill_density": "20%",
+    # Travel around the holes instead of over them. With "off" the nozzle crosses the
+    # perforations and the finger cavity and leaves fine strings inside, which is what makes
+    # the inside of the splint feel fuzzy and scratchy.
+    "reduce_crossing_wall": "1",
+    # Scarf seams on every loop, including the finger cavity (a hole in each layer),
+    # so there's no seam bump on the inside.
+    "seam_slope_type": "all",
+}
+# Extra process settings per material.
+MATERIAL_PROCESS = {
+    # PETG: a slower outer wall gives a smoother skin on both faces of the wall.
+    "PETG": {"outer_wall_speed": "45"},
+    # ASA gets vapor smoothed afterwards, so the surface matters less than staying flat:
+    # a wider brim against warping.
+    "ASA": {"brim_width": "6"},
 }
 # Per-object support settings for the knuckle guard. The guard prints lying on its shell, so only the
 # arm and the rail need holding up. PETG sticks to itself hard, so the support sits two 0.12 mm layers
@@ -50,9 +68,21 @@ GUARD_SUPPORT = [
 ]
 
 FILAMENT_OVERRIDES = {
-    "PETG": {"fan_max_speed": ["40"], "fan_min_speed": ["20"]},
+    # PETG oozes and strings when it's hot and under-cooled. 240 instead of 245 and a bit
+    # more fan (still moderate, so layers stay well bonded) leave far fewer whiskers.
+    "PETG": {"nozzle_temperature": "240", "fan_max_speed": "50", "fan_min_speed": "30"},
+    # ASA: Bambu's own settings. Its stringing is light and the acetone vapor smooths what's left.
     "ASA": {},
 }
+
+
+def _fit(base, v):
+    """Match Bambu's storage format: per-extruder settings are lists, so repeat the value."""
+    if isinstance(v, list):
+        return v
+    if isinstance(base, list):
+        return [str(v)] * max(1, len(base))
+    return str(v)
 
 
 _DATA = None
@@ -82,16 +112,18 @@ def project_config(material="PETG", printer="X1C"):
     cfg.update(prof[MACHINE])
     cfg.update(prof[PROCESS])
     cfg.update(prof[fil_name])
-    cfg.update(PROCESS_OVERRIDES)
-    cfg.update(FILAMENT_OVERRIDES[material])
+    proc = {**PROCESS_OVERRIDES, **MATERIAL_PROCESS.get(material, {})}
+    fil = FILAMENT_OVERRIDES[material]
+    for k, v in {**proc, **fil}.items():
+        cfg[k] = _fit(cfg.get(k), v)
     cfg["curr_bed_type"] = "Textured PEI Plate"
     cfg["print_settings_id"] = PROCESS
     cfg["printer_settings_id"] = MACHINE
     cfg["filament_settings_id"] = [fil_name]
     cfg["inherits_group"] = [PROCESS, fil_name, MACHINE]
     cfg["different_settings_to_system"] = [
-        ";".join(sorted(PROCESS_OVERRIDES)),
-        ";".join(sorted(FILAMENT_OVERRIDES[material])),
+        ";".join(sorted(proc)),
+        ";".join(sorted(fil)),
         "",
     ]
     cfg["name"] = "project_settings"

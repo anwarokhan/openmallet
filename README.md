@@ -54,9 +54,9 @@ Holes follow a staggered grid that wraps the finger seamlessly and are cut along
 
 The guard's rail is a 4.2 mm dovetail with 22 degree flanks that slides into a low pad on the back of the splint from the knuckle end. Three things keep it there:
 
-- **Clearance:** the slot is 0.15 mm per side at the mouth (`slot_clearance`).
-- **Taper lock:** the slot is 0.08 mm per side tighter at its closed end (`slot_taper`), so the rail wedges in as it slides home.
-- **Detent:** a 0.25 mm bump on the rail clicks into a dimple at the end of the slot (`detent`).
+- **Clearance:** the slot is 0.10 mm per side at the mouth (`slot_clearance`).
+- **Taper lock:** the slot is 0.06 mm per side tighter at its closed end (`slot_taper`), so the rail wedges in as it slides home.
+- **Detent:** a bump on the rail (`detent` 0.6 mm by default) clicks into a dimple at the end of the slot.
 
 These defaults are tuned for PETG on a Bambu X1C at 0.12 mm layers. Printers differ, so print the fit-test coupons (`--fit-test`) and use the clearance that slides in firmly and clicks.
 

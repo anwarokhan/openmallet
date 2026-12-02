@@ -134,17 +134,17 @@ export const FIELDS = {
     illo: { view: "wall", dim: "hole_d" },
   },
   slot_clearance: {
-    label: "Slot clearance", kind: "length", min: 0.03, max: 0.4, def: 0.15, step: 0.01,
-    how: "The gap between the guard's rail and the splint's slot, on each side, at the open end. 0.15 mm suits PETG on most Bambu printers. Print the fit test and use the slot that slides in with firm thumb pressure.",
+    label: "Slot clearance", kind: "length", min: 0.03, max: 0.4, def: 0.10, step: 0.01,
+    how: "The gap between the guard's rail and the splint's slot, on each side, at the open end. 0.10 mm suits PETG on most Bambu printers. Print the fit test and use the slot that slides in with firm thumb pressure.",
     illo: { view: "joint", dim: "clearance" },
   },
   slot_taper: {
-    label: "Taper lock", kind: "length", min: 0, max: 0.15, def: 0.08, step: 0.01,
+    label: "Taper lock", kind: "length", min: 0, max: 0.15, def: 0.06, step: 0.01,
     how: "How much tighter the slot gets toward its closed end, on each side. The rail wedges in as it slides home, so it can't rattle loose.",
     illo: { view: "joint", dim: "taper" },
   },
   detent: {
-    label: "Click detent", kind: "length", min: 0, max: 0.5, def: 0.3, step: 0.05,
+    label: "Click detent", kind: "length", min: 0, max: 0.9, def: 0.6, step: 0.05,
     how: "Height of the bump on the rail that clicks into a dimple at the end of the slot. Bigger is harder to pull out. Set 0 to turn the click off.",
     illo: { view: "joint", dim: "detent" },
   },

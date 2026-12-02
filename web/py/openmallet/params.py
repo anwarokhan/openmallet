@@ -61,13 +61,13 @@ class SplintParams:
     hole_shape: str = "round"    # "round" or "oval" (ovals run along the finger)
 
     # --- guard joint (dovetail). Defaults are tuned for PETG on a Bambu X1C, 0.12 mm layers
-    slot_clearance: float = 0.15 # per side at the slot mouth
-    slot_taper: float = 0.08     # per side; the slot is this much tighter at its closed end (taper lock)
-    detent: float = 0.3          # click bump height; 0 turns the detent off
+    slot_clearance: float = 0.10 # per side at the slot mouth (0.15 let the guard slide too freely)
+    slot_taper: float = 0.06     # per side; the slot is this much tighter at its closed end (taper lock)
+    detent: float = 0.6          # click bump height; 0 turns the detent off (0.3 didn't hold)
     dovetail_width: float = 4.2  # rail width at its wide face
     dovetail_depth: float = 1.8
     dovetail_angle: float = 28.0 # flank angle, degrees (steeper holds the rail in harder)
-    slot_floor: float = 1.0      # plastic between the slot and the finger
+    slot_floor: float = 1.3      # plastic between the slot and the finger (room for the deeper detent dimple)
     boss_side_wall: float = 1.3  # plastic beside the slot
     slot_length: float = 13.0   # longer slot = more grip and less wobble
 
@@ -78,12 +78,15 @@ class SplintParams:
     guard_kit_angles: tuple = DEFAULT_GUARD_KIT
 
     # --- advanced shape controls (sensible defaults, rarely touched) --------
-    pip_gap: float = 3.0         # sleeve stops this far short of the PIP crease
+    sleeve_fraction: float = 0.6 # share of the middle segment the sleeve covers, from the DIP back (25 mm -> 15 mm)
+    pip_gap: float = 3.0         # the sleeve never comes closer than this to the PIP crease
     dorsal_relief: float = 2.0   # nail side of the sleeve stops this far short of the DIP
     palmar_relief: float = 2.0   # pad side of the sleeve is this much shorter at the PIP end
-    opening_angle: float = 150.0 # how wide the nail-side opening over the fingertip is
+    opening_angle: float = 180.0 # nail-side opening over the fingertip at the joint: side walls reach mid-finger
+    opening_angle_tip: float = 225.0 # ...and widen to this toward the free pad, so the walls get lower
     tip_clearance: float = 0.6   # extra room past the fingertip (only matters if tip_free is 0)
     tip_free: float = 6.0        # fingertip left uncovered: from the very tip back to where it curves up to the nail
+    pad_extra: float = 3.0       # extra pad left free on top of the measured free tip
     guard_length: float = 21.0
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
     dorsal_fraction: float = 0.52  # share of the depth that sits on the nail side of the bone axis
@@ -152,6 +155,7 @@ def original_fit() -> SplintParams:
         wall=1.2, clearance=0.0, slot=True, guard=True,
         hole_d=2.0, hole_pitch=4.5,
         dorsal_fraction=0.523, tip_free=6.0,
+        sleeve_fraction=0.85, pad_extra=0.0,   # v42's own sleeve and tip
     )
 
 
@@ -165,8 +169,21 @@ LIMITS = {
     "tip_free": (0, 15), "dip_angle": (0, 30), "guard_angle": (0, 75),
     "wall": (1.0, 3.0), "clearance": (0.0, 1.0),
     "hole_d": (1.2, 3.5), "hole_pitch": (3.0, 8.0), "slot_clearance": (0.03, 0.4),
-    "slot_taper": (0.0, 0.15), "detent": (0.0, 0.5),
+    "slot_taper": (0.0, 0.15), "detent": (0.0, 0.9),
 }
+
+
+def sleeve_length(p: SplintParams) -> float:
+    """How much of the middle segment the sleeve covers, measured back from the DIP crease."""
+    return max(min(p.sleeve_fraction * p.mid_length, p.mid_length - p.pip_gap), min(10.0, p.mid_length - p.pip_gap))
+
+
+def free_pad_start(p: SplintParams):
+    """Distance from the DIP crease to where the cradle under the pad stops (None = covers the tip).
+    The cradle always keeps at least 45% of the fingertip segment so the tip stays supported."""
+    if p.tip_free <= 0:
+        return None
+    return max(p.dist_length - p.tip_free - p.pad_extra, 0.45 * p.dist_length)
 
 
 def validate(p: SplintParams) -> list[str]:
@@ -184,7 +201,7 @@ def validate(p: SplintParams) -> list[str]:
         problems.append("The fingertip segment is much wider than the joint. Check the joint width.")
     if p.hole_d > p.hole_pitch - 1.2:
         problems.append("Holes are too close together: keep at least 1.2 mm of plastic between them.")
-    if p.mid_length - p.pip_gap < 8:
+    if sleeve_length(p) < 8:
         problems.append("Middle segment is too short to hold a sleeve. Check the middle segment length.")
     for a in (p.splint_kit_angles if p.splint_kit else ()):
         if not 0 <= a <= 30:

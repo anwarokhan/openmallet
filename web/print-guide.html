@@ -41,7 +41,7 @@
       <a class="btn small" href="creator.html">Open the Splint Lab</a>
     </div>
     <div class="file-row" id="fit-test">
-      <div><h3>Guard joint fit test</h3><p>One small block with four slots at 0.08, 0.12, 0.15 and 0.20 mm clearance, and one rail to try in each. Under a gram of filament, a few minutes to print, no supports.</p></div>
+      <div><h3>Guard joint fit test</h3><p>One small block with four slots at 0.06, 0.08, 0.10 and 0.13 mm clearance, and one rail to try in each. Under a gram of filament, a few minutes to print, no supports.</p></div>
       <div class="file-btns"><button class="btn small" data-open="fit-test">Open in Bambu Studio</button><a class="btn ghost small" data-dl="fit-test" download>Download .3mf</a></div>
     </div>
     <div class="file-row">
@@ -77,7 +77,7 @@
   <div class="wrap split">
     <div>
       <h2>Slicer settings</h2>
-      <p>The Bambu Studio projects already have all of this set for the printer you picked. If you're using the STLs, start from your slicer's 0.12 mm fine profile and change these.</p>
+      <p>The Bambu Studio projects already have all of this set for the printer you picked. If you're using the STLs, start from your slicer's 0.12 mm fine profile and change these. If the inside of a PETG splint still feels fuzzy, dry the spool first (65 °C for about 8 hours): damp PETG strings no matter what the settings are.</p>
       <p class="how">Why 4 walls: a 1.5 mm wall is about three and a half lines of plastic, so four loops make it solid with no infill gaps around the holes. Why the brim: a splint standing on its rim touches the plate with a thin ring, and the brim keeps it from tipping.</p>
     </div>
     <table class="spec-table">
@@ -86,11 +86,12 @@
         <tr><th>Process</th><td>0.12 mm Fine</td></tr>
         <tr><th>Wall loops</th><td>4</td></tr>
         <tr><th>Brim</th><td>Outer only, 4 mm</td></tr>
-        <tr><th>Seam</th><td>Back</td></tr>
+        <tr><th>Seam</th><td>Back, with scarf seams on all walls</td></tr>
+        <tr><th>Avoid crossing walls</th><td>On, so no strings end up inside the splint</td></tr>
         <tr><th>Supports</th><td>None on splints. Tree supports, on the plate only, for the guard</td></tr>
         <tr><th>Plate</th><td>Textured PEI</td></tr>
-        <tr><th>Part cooling (PETG)</th><td>20 to 40 %, for better layer bonding</td></tr>
-        <tr><th>Outer wall speed</th><td>60 mm/s</td></tr>
+        <tr><th>PETG</th><td>240 °C, part cooling 30 to 50 %, outer wall 45 mm/s</td></tr>
+        <tr><th>ASA</th><td>Bambu's ASA settings, 6 mm brim, then vapor smooth</td></tr>
       </tbody>
     </table>
   </div>
@@ -103,7 +104,7 @@
       <li>
         <div><h3>Print the fit test</h3>
         <p>Print the fit test block and rail. The block stands on its end with the slots facing up, and the dimples on top (1 to 4) tell you which slot is which.</p>
-        <p>Slide the rail into each slot. The right one goes in with firm thumb pressure and clicks at the bottom. Then set <em>Slot clearance</em> in the Splint Lab to match: 1 dimple is 0.08 mm, 2 is 0.12, 3 is 0.15, 4 is 0.20.</p></div>
+        <p>Slide the rail into each slot. The right one goes in with firm thumb pressure and clicks at the bottom. Then set <em>Slot clearance</em> in the Splint Lab to match: 1 dimple is 0.06 mm, 2 is 0.08, 3 is 0.10, 4 is 0.13.</p></div>
         <figure><img src="assets/img/guide/coupons.png" alt="The fit test block and rail on a textured build plate" loading="lazy"></figure>
       </li>
       <li>

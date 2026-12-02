@@ -26,7 +26,7 @@ from __future__ import annotations
 import math
 import numpy as np
 
-from .params import SplintParams
+from .params import SplintParams, sleeve_length, free_pad_start
 
 TAU = 2.0 * math.pi
 BIG = 1e3
@@ -226,6 +226,51 @@ class BentPath:
         return s, foot, E, Tg
 
 
+class MitrePath:
+    """Centre line with a sharp corner at the DIP: straight along +z up to s = 0, then
+    straight along the distal direction, turned by theta toward +x (extension). Points are
+    assigned to the side of the bisector plane they're on, so the two tubes meet in a clean
+    mitre. On the pad side that leaves a crease the finger settles into, which is what
+    makes it hold the bend (this is how the original v42 splint was shaped)."""
+
+    def __init__(self, theta_deg, s_end=None):
+        th = math.radians(theta_deg)
+        self.theta = th
+        self.rb = 0.0
+        self.T = 0.0
+        self.sA = self.sB = 0.0
+        self.d = np.array([math.sin(th), 0.0, math.cos(th)])
+        self.ed = np.array([math.cos(th), 0.0, -math.sin(th)])
+        self.nb = np.array([0.0, 0.0, 1.0]) + self.d       # bisector plane normal
+        self.B = np.zeros(3)
+        self.s_end = s_end
+
+    def z_of_s(self, s):
+        return s
+
+    def point(self, s):
+        return np.array([0.0, 0.0, s]) if s <= 0 else s * self.d
+
+    def frame(self, s):
+        if s <= 0:
+            return np.array([0, 0, 1.0]), np.array([1.0, 0, 0])
+        return self.d, self.ed
+
+    def project(self, P):
+        n = len(P)
+        dist = (P @ self.nb) > 0
+        s = np.empty(n); foot = np.empty((n, 3)); E = np.empty((n, 3)); Tg = np.empty((n, 3))
+        z = P[~dist, 2]
+        s[~dist] = z
+        foot[~dist] = np.c_[np.zeros_like(z), np.zeros_like(z), z]
+        E[~dist] = (1, 0, 0); Tg[~dist] = (0, 0, 1)
+        t = P[dist] @ self.d
+        s[dist] = t
+        foot[dist] = t[:, None] * self.d
+        E[dist] = self.ed; Tg[dist] = self.d
+        return s, foot, E, Tg
+
+
 class StraightPath:
     """Straight centre line starting at `origin`, running along unit vector g. The
     dorsal direction is e. s = 0 at the origin. No end cap."""
@@ -396,30 +441,36 @@ class SplintModel:
         dst = (p.dist_width, p.dist_depth * df, p.dist_depth * (1 - df))
         tip = (p.tip_width, p.tip_depth * df, p.tip_depth * (1 - df))
 
-        self.L_sleeve = p.mid_length - p.pip_gap
+        # The sleeve only covers the end of the middle segment next to the injured joint
+        # (a fraction of its length), leaving the rest of the finger free to move.
+        self.L_sleeve = sleeve_length(p)
         self.s_prox = -self.L_sleeve
         tip_r = 0.25 * (tip[0] + tip[1] + tip[2])  # rough dome radius
         L_tip = p.dist_length + p.tip_clearance
         s_end = max(4.0, L_tip - tip_r)
-        rb = max(8.0, 0.55 * (mid[1] + mid[2]) + t + 1.0)   # bend radius bigger than the finger, so no crease
-        self.path = BentPath(th, rb, s_end=s_end)
+        self.path = MitrePath(th, s_end=s_end)     # sharp corner at the joint, like v42
 
         flare = 0.35  # little bell-mouth at the PIP end so the rim never digs in
         # The finger goes in through the sleeve, so the sleeve has to clear the knuckle.
         # Sizing it to the larger of the two also means there's no bump at the joint.
+        # The section stays constant for 2 mm either side of the corner so the mitre closes cleanly.
         slv = tuple(max(a, b) for a, b in zip(mid, jnt))
         knots = [
             (self.s_prox - 6, slv[0] + 2 * flare, slv[1] + flare, slv[2] + flare),
             (self.s_prox + 2.5, *slv),
-            (-1.5, *slv),
-            (min(6.0, s_end * 0.45), *dst),
+            (2.0, *slv),
+            (max(3.0, min(7.0, s_end * 0.5)), *dst),
             (s_end, *tip),
         ]
         self.sec = Section(knots)
         self.tube = Tube(self.path, self.sec, c, t, cap=True)
 
-        self.s_cut = (p.dist_length - p.tip_free) if p.tip_free > 0 else None
+        # pad left free: the measured free tip plus a few more mm of pad, so typing is easy
+        self.s_cut = free_pad_start(p)
+        # nail-side opening: the side walls on the fingertip come up only to about the middle
+        # of the finger at the joint, and drop lower toward the tip (v42 measured ~180 deg)
         self.phi_o = math.radians(p.opening_angle / 2)
+        self.phi_o_tip = math.radians(p.opening_angle_tip / 2)
         self.s_open = -p.dorsal_relief
         self.rc = 5.0          # corner radius where the nail-side opening meets the sleeve
         self.rc_tip = 3.5      # corner radius where the opening meets the free-fingertip edge
@@ -466,7 +517,11 @@ class SplintModel:
             side = np.abs(np.sin(phi)) ** 2
             m = smax(m, s_m - (self.s_cut + 1.2 * side), 1.5)
         a = self.s_open - s_m
-        R_o = self.tube.mean_mid_radius(np.minimum(s_m, self.path.s_end)) * math.cos(self.phi_o)
+        s_ref = self.s_cut if self.s_cut is not None else self.path.s_end
+        f = np.clip(s_m / max(s_ref, 1e-6), 0, 1)
+        f = f * f * (3 - 2 * f)
+        phi_o = self.phi_o + (self.phi_o_tip - self.phi_o) * f
+        R_o = self.tube.mean_mid_radius(np.minimum(s_m, self.path.s_end)) * np.cos(phi_o)
         b = R_o - u
         open_sd = rounded_quadrant(a, b, self.rc)
         return smax(m, -open_sd, self.rc_tip)
@@ -480,7 +535,8 @@ class SplintModel:
         m = self.outline(co["s_m"], co["phi"], co["u"])
         ok = m < -(p.hole_d / 2 + rim)
         # bend: no holes where the wall changes direction
-        band = self.path.rb * math.radians(self.theta_deg) / 2 + p.hole_d / 2 + 1.0
+        r_out = max(p.joint_width, p.joint_depth) / 2 + p.clearance + p.wall
+        band = r_out * math.tan(math.radians(self.theta_deg) / 2) + p.hole_d / 2 + 1.0
         ok &= np.abs(s_row) > band
         if self.slot:
             boss_ang = (self.boss_half + 2.2) / float(self.tube.mean_mid_radius(np.array([self.s_prox]))[0])
@@ -748,7 +804,7 @@ class FitTestModel:
     supports. One small block holds four slots at different clearances (marked with 1 to 4
     dimples), and one rail tests all four. The block prints with the slots opening upward."""
 
-    CLEARANCES = (0.08, 0.12, 0.15, 0.20)
+    CLEARANCES = (0.06, 0.08, 0.10, 0.13)
 
     def __init__(self, p: SplintParams, part="block"):
         self.part = part
