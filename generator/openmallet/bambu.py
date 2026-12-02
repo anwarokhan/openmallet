@@ -10,7 +10,7 @@ PETG HF or ASA filament, flattened into one config the way Bambu Studio stores a
 * travel kept off the holes and the finger cavity, so no strings end up inside
 * PETG a little cooler with a bit more fan and a slower outer wall, for a smoother skin
 * ASA left on Bambu's settings (it gets vapor smoothed) with a wider brim against warping
-* supports only on the guard (tree, from the plate, with a PETG-friendly gap), none on the splints
+* supports on for every object: tree (auto), with small overhangs removed; everything else is Bambu's default
 """
 from __future__ import annotations
 
@@ -26,7 +26,9 @@ PROCESS_OVERRIDES = {
     "brim_width": "4",
     "brim_object_gap": "0.1",
     "seam_position": "back",
-    "enable_support": "0",
+    "enable_support": "1",
+    "support_type": "tree(auto)",
+    "support_remove_small_overhang": "1",
     "outer_wall_speed": "60",
     "sparse_infill_density": "20%",
     # Travel around the holes instead of over them. With "off" the nozzle crosses the
@@ -45,28 +47,6 @@ MATERIAL_PROCESS = {
     # a wider brim against warping.
     "ASA": {"brim_width": "6"},
 }
-# Per-object support settings for the knuckle guard. The guard prints lying on its shell, so only the
-# arm and the rail need holding up. PETG sticks to itself hard, so the support sits two 0.12 mm layers
-# clear of the part (0.24 mm), with dense interlaced interface layers so the underside comes off clean.
-GUARD_SUPPORT = [
-    ("enable_support", "1"),
-    ("support_type", "tree(auto)"),
-    ("support_style", "default"),
-    ("support_on_build_plate_only", "1"),
-    ("support_threshold_angle", "35"),
-    ("support_top_z_distance", "0.24"),
-    ("support_bottom_z_distance", "0.24"),
-    ("support_object_xy_distance", "0.5"),
-    ("support_interface_top_layers", "3"),
-    ("support_interface_bottom_layers", "0"),
-    ("support_interface_pattern", "rectilinear_interlaced"),
-    ("support_interface_spacing", "0.2"),
-    ("support_base_pattern", "default"),
-    ("tree_support_branch_diameter", "2"),
-    ("tree_support_branch_angle", "40"),
-    ("tree_support_wall_count", "1"),
-]
-
 FILAMENT_OVERRIDES = {
     # PETG oozes and strings when it's hot and under-cooled. 240 instead of 245 and a bit
     # more fan (still moderate, so layers stay well bonded) leave far fewer whiskers.
@@ -175,8 +155,6 @@ def project_bytes(parts, material="PETG", title="OpenMallet splint", printer="X1
                     f'<triangles>{ts}</triangles></mesh></object>')
         items.append(f'<item objectid="{i}" p:UUID="{iid}" transform="1 0 0 0 1 0 0 0 1 {dx:.4f} {dy:.4f} {dz:.4f}" printable="1"/>')
         meta = [("name", p["name"]), ("extruder", "1")]
-        if p.get("kind") == "guard":
-            meta += GUARD_SUPPORT
         settings_objs.append(f'  <object id="{i}">\n' + "".join(
             f'    <metadata key="{k}" value="{val}"/>\n' for k, val in meta) + "  </object>\n")
         plate_insts.append(f'    <model_instance>\n      <metadata key="object_id" value="{i}"/>\n'

@@ -64,8 +64,11 @@ def test_bambu_project_has_settings_and_parts():
     assert cfg["layer_height"] == "0.12" and cfg["wall_loops"] == "4"
     model = z.read("3D/3dmodel.model").decode()
     assert "BambuStudio-" in model and model.count("<object ") == len(parts)
+    # supports on globally for every object: tree (auto), small overhangs removed
+    assert cfg["enable_support"] == "1" and cfg["support_type"] == "tree(auto)"
+    assert cfg["support_remove_small_overhang"] == "1"
     ms = z.read("Metadata/model_settings.config").decode()
-    assert 'key="enable_support" value="1"' in ms   # guard gets supports
+    assert "enable_support" not in ms   # no per-object overrides
 
 
 @pytest.mark.parametrize("printer", ["X1C", "X1E", "P1S", "P1P", "A1", "A1M"])
