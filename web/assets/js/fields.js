@@ -129,7 +129,7 @@ export const FIELDS = {
     illo: { view: "wall", dim: "clearance" },
   },
   hole_d: {
-    label: "Hole size", kind: "length", min: 1.2, max: 3.5, def: 2.0, step: 0.1,
+    label: "Hole size", kind: "length", min: 1.2, max: 3.5, def: 2.4, step: 0.1,
     how: "Diameter of the ventilation holes. They let air reach your skin and let water drain out after washing.",
     illo: { view: "wall", dim: "hole_d" },
   },
@@ -148,10 +148,10 @@ export const FIELDS = {
     how: "Height of the snap catch on the rail. It ramps in gently and has a steep back face, so the guard slides in easily but takes real force to pull off. Bigger holds harder. Set 0 to turn it off.",
     illo: { view: "joint", dim: "detent" },
   },
-  hole_pitch: {
-    label: "Hole spacing", kind: "length", min: 3.0, max: 8.0, def: 4.5, step: 0.1,
-    how: "Centre-to-centre distance between holes. Smaller spacing means more airflow and less plastic. Keep at least 1.2 mm of plastic between holes.",
-    illo: { view: "wall", dim: "hole_pitch" },
+  hole_gap: {
+    label: "Space between holes", kind: "length", min: 1.2, max: 5.0, def: 1.2, step: 0.1,
+    how: "How much plastic is left between one hole and the next. A smaller gap means more airflow and a lighter splint. It can't go below 1.2 mm, or the strips between holes get too thin to stay strong.",
+    illo: { view: "wall", dim: "hole_gap" },
   },
 };
 
@@ -160,5 +160,5 @@ export const FINGER_DEFAULTS = {
   index: { mid_width: 17.5, mid_depth: 15.5, mid_length: 23, joint_width: 18, joint_depth: 15.5, dist_width: 16, dist_depth: 14, dist_length: 22, tip_width: 13.5, tip_depth: 11.5, prox_width: 20, prox_depth: 18 },
   middle: { mid_width: 17.5, mid_depth: 15.5, mid_length: 26, joint_width: 18, joint_depth: 15.5, dist_width: 16, dist_depth: 14, dist_length: 24, tip_width: 13.5, tip_depth: 11.5, prox_width: 20, prox_depth: 18 },
   ring: { mid_width: 16.5, mid_depth: 14.5, mid_length: 25, joint_width: 17, joint_depth: 14.5, dist_width: 15, dist_depth: 13, dist_length: 23, tip_width: 12.5, tip_depth: 10.5, prox_width: 18.5, prox_depth: 16.5 },
-  pinky: { mid_width: 14, mid_depth: 12.5, mid_length: 18, joint_width: 14.5, joint_depth: 12.5, dist_width: 13, dist_depth: 11.5, dist_length: 19, tip_width: 11, tip_depth: 9.5, prox_width: 16, prox_depth: 14.5, hole_d: 1.8, hole_pitch: 4.0 },
+  pinky: { mid_width: 14, mid_depth: 12.5, mid_length: 18, joint_width: 14.5, joint_depth: 12.5, dist_width: 13, dist_depth: 11.5, dist_length: 19, tip_width: 11, tip_depth: 9.5, prox_width: 16, prox_depth: 14.5 },
 };

@@ -6,8 +6,8 @@ import { Viewer } from "./viewer.js";
 const $ = (s, el = document) => el.querySelector(s);
 const STORE = "openmallet.creator.v1";
 const DIMS = GROUPS.flatMap(g => g.fields);                       // what you measure
-const SETTINGS = ["dip_angle", "guard_angle", "wall", "clearance", "hole_d", "hole_pitch", "slot_clearance", "slot_taper", "detent"];
-const ADVANCED = ["wall", "clearance", "hole_d", "hole_pitch", "slot_clearance", "slot_taper", "detent"];
+const SETTINGS = ["dip_angle", "guard_angle", "wall", "clearance", "hole_d", "hole_gap", "slot_clearance", "slot_taper", "detent"];
+const ADVANCED = ["wall", "clearance", "hole_d", "hole_gap", "slot_clearance", "slot_taper", "detent"];
 
 // ------------------------------------------------------------------ state
 const defaults = () => {
@@ -62,7 +62,7 @@ function params() {
     guard_angle: S.guard === "kit" ? (S.previewGuard ?? CONFIG.guardKitAngles[1]) : v.guard_angle,
     wall: v.wall, clearance: v.clearance,
     slot: S.slot === "yes" || guardOn, guard: guardOn,
-    perforate: S.perforate, hole_d: v.hole_d, hole_pitch: v.hole_pitch, hole_shape: S.hole_shape,
+    perforate: S.perforate, hole_d: v.hole_d, hole_gap: v.hole_gap, hole_shape: S.hole_shape,
     slot_clearance: v.slot_clearance, slot_taper: v.slot_taper, detent: v.detent,
     splint_kit: S.kit === "kit", splint_kit_angles: CONFIG.splintKitAngles,
     guard_kit: S.guard === "kit", guard_kit_angles: CONFIG.guardKitAngles,
@@ -163,7 +163,7 @@ function renderForm() {
   const build = $("#build-fields");
   build.append(toggleRow("perforate", "Ventilation holes", "Holes all over the splint for airflow and drying. They're kept away from rims, the bend at the knuckle and the guard slot so the splint stays strong. Recommended: on."),
     holeShapeRow());
-  $("#adv-build").append(fieldRow("wall"), fieldRow("clearance"), fieldRow("hole_d"), fieldRow("hole_pitch"));
+  $("#adv-build").append(fieldRow("wall"), fieldRow("clearance"), fieldRow("hole_d"), fieldRow("hole_gap"));
 
   const adv = $("#adv-fields");
   adv.append(fieldRow("slot_clearance"), fieldRow("slot_taper"), fieldRow("detent"));
@@ -248,6 +248,10 @@ async function loadMeasurements(file) {
   try { d = JSON.parse(await file.text()); } catch { return loadMsg("That file isn't a measurements file. Pick the .json file the Splint Lab saved.", true); }
   // our own file, or the params.json that comes inside the STL zip
   const vals = d && d.openmallet === "measurements" ? { ...(d.measurements || {}), ...(d.settings || {}) } : d;
+  // older files stored centre-to-centre hole spacing; convert it to the gap between holes
+  if (vals && vals.hole_gap == null && Number.isFinite(+vals.hole_pitch)) {
+    vals.hole_gap = Math.round((+vals.hole_pitch - (+vals.hole_d || S.values.hole_d)) * 100) / 100;
+  }
   let n = 0;
   for (const [k, v] of Object.entries(vals || {})) {
     if (FIELDS[k] && Number.isFinite(+v)) { S.values[k] = +v; n++; }
@@ -297,7 +301,7 @@ function applyChoices() {
   row("guard_angle").hidden = S.guard !== "one";
   document.querySelector('[data-kit="splint"]').hidden = S.kit !== "kit";
   document.querySelector('[data-kit="guard"]').hidden = S.guard !== "kit";
-  for (const k of ["hole_d", "hole_pitch"]) row(k).hidden = !S.perforate;
+  for (const k of ["hole_d", "hole_gap"]) row(k).hidden = !S.perforate;
   document.querySelector("[data-holes]").hidden = !S.perforate;
   $("#joint-group").hidden = S.slot === "no" && !guardOn;
   $("#t-guard").hidden = !guardOn;

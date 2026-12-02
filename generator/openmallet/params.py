@@ -56,8 +56,8 @@ class SplintParams:
     slot: bool = True            # include the dorsal T-slot for the guard
     guard: bool = False          # also generate the guard
     perforate: bool = True
-    hole_d: float = 2.0
-    hole_pitch: float = 4.5      # centre-to-centre spacing of the hole grid
+    hole_d: float = 2.4
+    hole_gap: float = 1.2        # plastic left between neighbouring holes (1.2 mm minimum)
     hole_shape: str = "round"    # "round" or "oval" (ovals run along the finger)
 
     # --- guard joint (dovetail). Defaults are tuned for PETG on a Bambu X1C, 0.12 mm layers
@@ -95,10 +95,19 @@ class SplintParams:
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2)
 
+    @property
+    def hole_pitch(self) -> float:
+        """Centre-to-centre spacing of the hole grid: one hole plus the plastic gap."""
+        return round(self.hole_d + self.hole_gap, 4)
+
     @classmethod
     def from_dict(cls, d: dict) -> "SplintParams":
         names = {f.name for f in fields(cls)}
         clean = {k: v for k, v in d.items() if k in names}
+        # Older files and links stored the centre-to-centre spacing instead of the gap.
+        if "hole_gap" not in clean and "hole_pitch" in d:
+            hd = float(clean.get("hole_d", cls.__dataclass_fields__["hole_d"].default))
+            clean["hole_gap"] = round(float(d["hole_pitch"]) - hd, 3)
         for k in ("splint_kit_angles", "guard_kit_angles"):
             if k in clean:
                 clean[k] = tuple(float(a) for a in clean[k])
@@ -132,9 +141,6 @@ def preset(finger: str = "middle", **overrides) -> SplintParams:
         raise ValueError(f"finger must be one of {FINGER_TYPES}")
     d = dict(FINGER_DEFAULTS[finger])
     d["finger"] = finger
-    if finger == "pinky":
-        # Smaller finger, so a slightly finer hole grid keeps the coverage even.
-        d.update(hole_d=1.8, hole_pitch=4.0)
     d.update(overrides)
     return SplintParams.from_dict(d)
 
@@ -159,7 +165,7 @@ def original_fit() -> SplintParams:
         prox_width=15.5, prox_depth=15.5,
         dip_angle=20.0, guard_angle=45.0,
         wall=1.2, clearance=0.0, slot=True, guard=True,
-        hole_d=2.0, hole_pitch=4.5,
+        hole_d=2.0, hole_gap=2.5,
         dorsal_fraction=0.523, tip_free=6.0,
         sleeve_fraction=0.85, pad_extra=0.0,   # v42's own sleeve and tip
     )
@@ -174,7 +180,7 @@ LIMITS = {
     "prox_width": (10, 28), "prox_depth": (9, 26),
     "tip_free": (0, 15), "dip_angle": (0, 30), "guard_angle": (0, 75),
     "wall": (1.0, 3.0), "clearance": (0.0, 1.0),
-    "hole_d": (1.2, 3.5), "hole_pitch": (3.0, 8.0), "slot_clearance": (0.03, 0.4),
+    "hole_d": (1.2, 3.5), "hole_gap": (1.2, 5.0), "slot_clearance": (0.03, 0.4),
     "slot_taper": (0.0, 0.15), "detent": (0.0, 1.2),
 }
 
@@ -205,7 +211,7 @@ def validate(p: SplintParams) -> list[str]:
         problems.append("Fingertip width is bigger than the width just past the joint. Check both measurements.")
     if p.dist_width > p.joint_width + 2:
         problems.append("The fingertip segment is much wider than the joint. Check the joint width.")
-    if p.hole_d > p.hole_pitch - 1.2:
+    if p.hole_gap < 1.2:
         problems.append("Holes are too close together: keep at least 1.2 mm of plastic between them.")
     if sleeve_length(p) < 8:
         problems.append("Middle segment is too short to hold a sleeve. Check the middle segment length.")

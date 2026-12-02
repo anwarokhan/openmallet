@@ -199,7 +199,7 @@ function wallDiagram(dim, label) {
   if (dim === "wall") g += dimLine([370, y0], [370, y1], "", 0, 0) + jaw([370, y0 - 4], 1, 0, 30) + jaw([370, y1 + 4], 1, 0, 30) + tag(330, 66, label, "middle");
   if (dim === "clearance") g += dimLine([250, y1], [250, 150], "", 0, 0) + tag(262, 141, label, "start");
   if (dim === "hole_d") g += dimLine([210 - hr, 112], [210 + hr, 112], "", 0, 0) + tag(210, 66, label, "middle");
-  if (dim === "hole_pitch") g += `<line x1="110" y1="${y0 - 14}" x2="110" y2="${y1 + 4}" stroke="${C.calDark}" stroke-dasharray="2 3"/><line x1="210" y1="${y0 - 14}" x2="210" y2="${y1 + 4}" stroke="${C.calDark}" stroke-dasharray="2 3"/>` + dimLine([110, y0 - 12], [210, y0 - 12], "", 0, 0) + tag(160, 62, label, "middle");
+  if (dim === "hole_gap") g += `<line x1="${110 + hr}" y1="${y0 - 16}" x2="${110 + hr}" y2="${y0}" stroke="${C.calDark}" stroke-dasharray="2 3"/><line x1="${210 - hr}" y1="${y0 - 16}" x2="${210 - hr}" y2="${y0}" stroke="${C.calDark}" stroke-dasharray="2 3"/>` + dimLine([110 + hr, y0 - 12], [210 - hr, y0 - 12], "", 0, 0) + tag(160, 62, label, "middle");
   return g;
 }
 

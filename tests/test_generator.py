@@ -50,7 +50,7 @@ def test_guard_never_hits_splint_or_finger(dip, guard):
 
 def test_validation_catches_nonsense():
     assert validate(preset("middle", mid_width=60))
-    assert validate(preset("middle", hole_d=4, hole_pitch=4.5))
+    assert validate(preset("middle", hole_gap=0.8))
     assert validate(preset("middle", tip_free=20, dist_length=22))
 
 
