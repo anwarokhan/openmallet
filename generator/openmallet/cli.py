@@ -12,7 +12,6 @@ from dataclasses import fields
 
 from .params import SplintParams, preset, original_fit, validate
 from .generate import build_parts
-from .geometry import FitCouponModel
 from .generate import _mesh
 from .mesher import stl_bytes, threemf_bytes
 
@@ -28,6 +27,7 @@ def main(argv=None):
     ap.add_argument("--fit-test", action="store_true", help="also build dovetail fit-test coupons")
     ap.add_argument("--3mf", dest="threemf", action="store_true", help="also write a plain .3mf with every part")
     ap.add_argument("--bambu", choices=["PETG", "ASA"], help="also write a Bambu Studio project with print settings for this filament")
+    ap.add_argument("--printer", default="X1C", choices=["X1C", "X1E", "P1S", "P1P", "A1", "A1M"], help="Bambu printer for --bambu")
     for f in fields(SplintParams):
         if f.name in ("splint_kit", "guard_kit"):
             continue
@@ -56,13 +56,10 @@ def main(argv=None):
 
     os.makedirs(a.out, exist_ok=True)
     open(os.path.join(a.out, "params.json"), "w").write(p.to_json())
-    parts = build_parts(p, step=a.step, progress=None)
+    parts = build_parts(p, step=a.step, progress=None, pose="print")
     if a.fit_test:
-        for i, c in enumerate((0.08, 0.12, 0.15, 0.20), start=1):
-            m = FitCouponModel(p, c, index=i)
-            v, f = _mesh(m, min(a.step, 0.1))
-            v[:, 2] -= m.lo[2] - 9.0
-            parts.append(dict(name=f"fit_test_{i}_clearance_{c:.2f}mm", kind="coupon", angle=0, verts=v, faces=f))
+        from .generate import fit_test_parts
+        parts += fit_test_parts(p, step=min(a.step, 0.1))
     for part in parts:
         path = os.path.join(a.out, part["name"] + ".stl")
         open(path, "wb").write(stl_bytes(part["verts"], part["faces"], part["name"]))
@@ -73,8 +70,8 @@ def main(argv=None):
         print(f"  {path}")
     if a.bambu:
         from .bambu import project_bytes
-        path = os.path.join(a.out, f"openmallet_{a.bambu.lower()}.3mf")
-        open(path, "wb").write(project_bytes([q for q in parts], a.bambu))
+        path = os.path.join(a.out, f"openmallet_{a.printer.lower()}_{a.bambu.lower()}.3mf")
+        open(path, "wb").write(project_bytes([q for q in parts], a.bambu, printer=a.printer))
         print(f"  {path}  (Bambu Studio project, {a.bambu})")
     return 0
 

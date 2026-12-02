@@ -45,15 +45,19 @@ def _parts(js_params, step):
     key = (js_params, step)
     if key not in _cache:
         _cache.clear()
-        _cache[key] = build_parts(SplintParams.from_dict(json.loads(js_params)), step=step)
+        _cache[key] = build_parts(SplintParams.from_dict(json.loads(js_params)), step=step, pose="print")
     return _cache[key]
 
-def om_files(js_params, step, what, material):
+def om_printers():
+    from openmallet.bambu import printers
+    return json.dumps(printers())
+
+def om_files(js_params, step, what, material, printer):
     import io, zipfile
     from openmallet.bambu import project_bytes
     parts = _parts(js_params, step)
     if what == "project":
-        return [("openmallet_" + material.lower() + ".3mf", project_bytes(parts, material))]
+        return [(f"openmallet_{printer.lower()}_{material.lower()}.3mf", project_bytes(parts, material, printer=printer))]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for q in parts:
@@ -82,7 +86,7 @@ onmessage = async (e) => {
       postMessage({ type: "built", id: m.id, parts, ms: performance.now() - t0 },
         parts.flatMap(p => [p.verts.buffer, p.faces.buffer]));
     } else if (m.type === "files") {
-      const files = py.globals.get("om_files")(JSON.stringify(m.params), m.step, m.what, m.material || "PETG").toJs();
+      const files = py.globals.get("om_files")(JSON.stringify(m.params), m.step, m.what, m.material || "PETG", m.printer || "X1C").toJs();
       const out = files.map(([name, bytes]) => ({ name, bytes: new Uint8Array(bytes) }));
       postMessage({ type: "files", id: m.id, files: out }, out.map(f => f.bytes.buffer));
     }

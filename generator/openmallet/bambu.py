@@ -1,8 +1,8 @@
 """Write a Bambu Studio project (.3mf) with every part on one plate and print settings filled in.
 
-The settings start from Bambu Lab's own system profiles for the X1 Carbon (0.4 mm nozzle,
-"0.12mm Fine" process, and PETG HF or ASA filament), flattened into one config the way
-Bambu Studio stores a project. A few overrides suit a thin, perforated splint:
+The settings start from Bambu Lab's own system profiles for the chosen printer (X1 Carbon,
+X1E, P1S, P1P, A1 or A1 mini, all with the 0.4 mm nozzle), the "0.12mm Fine" process and
+PETG HF or ASA filament, flattened into one config the way Bambu Studio stores a project. A few overrides suit a thin, perforated splint:
 
 * 4 wall loops, so a 1.5 mm wall is solid perimeter with no infill around the holes
 * an outer brim, because a splint standing on its rim has a small footprint
@@ -15,11 +15,7 @@ import io, json, math, os, zipfile, uuid
 import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-MACHINE = "Bambu Lab X1 Carbon 0.4 nozzle"
-PROCESS = "0.12mm Fine @BBL X1C"
-FILAMENTS = {"PETG": "Bambu PETG HF @BBL X1C", "ASA": "Bambu ASA @BBL X1C"}
 APP = "BambuStudio-02.04.00.70"   # version tag Bambu Studio checks before it loads project settings
-BED = 256.0
 
 PROCESS_OVERRIDES = {
     "wall_loops": "4",
@@ -37,14 +33,29 @@ FILAMENT_OVERRIDES = {
 }
 
 
-def _profiles():
-    with open(os.path.join(_HERE, "bambu_profiles.json")) as f:
-        return json.load(f)["profiles"]
+_DATA = None
 
 
-def project_config(material="PETG"):
-    prof = _profiles()
-    fil_name = FILAMENTS[material]
+def _data():
+    global _DATA
+    if _DATA is None:
+        with open(os.path.join(_HERE, "bambu_profiles.json")) as f:
+            _DATA = json.load(f)
+    return _DATA
+
+
+def printers():
+    """{id: {label, machine, process, PETG, ASA (or None), bed [w, h], enclosed}}"""
+    return _data()["printers"]
+
+
+def project_config(material="PETG", printer="X1C"):
+    prof = _data()["profiles"]
+    pr = printers()[printer]
+    fil_name = pr[material]
+    if not fil_name:
+        raise ValueError(f"Bambu has no {material} profile for the {pr['label']}.")
+    MACHINE, PROCESS = pr["machine"], pr["process"]
     cfg = {}
     cfg.update(prof[MACHINE])
     cfg.update(prof[PROCESS])
@@ -67,7 +78,7 @@ def project_config(material="PETG"):
     return cfg
 
 
-def _arrange(parts, gap=8.0):
+def _arrange(parts, gap=8.0, bed=(256.0, 256.0)):
     """Shelf-pack part footprints on the plate, centred. Returns XY offsets."""
     boxes = []
     for p in parts:
@@ -79,7 +90,7 @@ def _arrange(parts, gap=8.0):
     pos = {}
     for i in order:
         w, h = boxes[i][0], boxes[i][1]
-        if x > 0 and x + w > BED - 20:
+        if x > 0 and x + w > bed[0] - 16:
             x, y = 0.0, y + row_h + gap
             row_h = 0.0
         pos[i] = (x, y)
@@ -87,7 +98,7 @@ def _arrange(parts, gap=8.0):
         row_h = max(row_h, h)
     tot_w = max(pos[i][0] + boxes[i][0] for i in pos)
     tot_h = max(pos[i][1] + boxes[i][1] for i in pos)
-    ox, oy = (BED - tot_w) / 2, (BED - tot_h) / 2
+    ox, oy = (bed[0] - tot_w) / 2, (bed[1] - tot_h) / 2
     offs = []
     for i in range(len(parts)):
         w, h, lo, hi = boxes[i]
@@ -95,9 +106,9 @@ def _arrange(parts, gap=8.0):
     return offs
 
 
-def project_bytes(parts, material="PETG", title="OpenMallet splint"):
+def project_bytes(parts, material="PETG", title="OpenMallet splint", printer="X1C"):
     """parts: list of dicts with name, kind, verts (N,3), faces (M,3)."""
-    offs = _arrange(parts)
+    offs = _arrange(parts, bed=tuple(printers()[printer]["bed"]))
     objs, items, settings_objs, plate_insts = [], [], [], []
     for i, (p, (dx, dy, dz)) in enumerate(zip(parts, offs), start=1):
         v = np.asarray(p["verts"], float)
@@ -144,6 +155,6 @@ def project_bytes(parts, material="PETG", title="OpenMallet splint"):
         z.writestr("[Content_Types].xml", ct)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
-        z.writestr("Metadata/project_settings.config", json.dumps(project_config(material), indent=4))
+        z.writestr("Metadata/project_settings.config", json.dumps(project_config(material, printer), indent=4))
         z.writestr("Metadata/model_settings.config", model_settings)
     return buf.getvalue()

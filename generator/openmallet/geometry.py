@@ -405,12 +405,14 @@ class SplintModel:
         self.path = BentPath(th, rb, s_end=s_end)
 
         flare = 0.35  # little bell-mouth at the PIP end so the rim never digs in
+        # The finger goes in through the sleeve, so the sleeve has to clear the knuckle.
+        # Sizing it to the larger of the two also means there's no bump at the joint.
+        slv = tuple(max(a, b) for a, b in zip(mid, jnt))
         knots = [
-            (self.s_prox - 6, mid[0] + 2 * flare, mid[1] + flare, mid[2] + flare),
-            (self.s_prox + 2.5, *mid),
-            (-4.0, *mid),
-            (0.0, *jnt),
-            (min(4.0, s_end * 0.3), *dst),
+            (self.s_prox - 6, slv[0] + 2 * flare, slv[1] + flare, slv[2] + flare),
+            (self.s_prox + 2.5, *slv),
+            (-1.5, *slv),
+            (min(6.0, s_end * 0.45), *dst),
             (s_end, *tip),
         ]
         self.sec = Section(knots)
@@ -419,7 +421,8 @@ class SplintModel:
         self.s_cut = (p.dist_length - p.tip_free) if p.tip_free > 0 else None
         self.phi_o = math.radians(p.opening_angle / 2)
         self.s_open = -p.dorsal_relief
-        self.rc = 3.0
+        self.rc = 5.0          # corner radius where the nail-side opening meets the sleeve
+        self.rc_tip = 3.5      # corner radius where the opening meets the free-fingertip edge
 
         # ---- guard joint: compact dovetail (in the straight sleeve frame) ----
         # Male rail lives on the guard, female slot in a low boss on the nail side of the
@@ -436,7 +439,7 @@ class SplintModel:
         self.x_mouth = self.x_floor + self.dt_depth
         self.boss_half = self.dt_deep / 2 + self.cs + p.boss_side_wall
         self.boss_top = self.x_mouth
-        self.slot_len = min(p.slot_length, 0.7 * self.L_sleeve)
+        self.slot_len = min(p.slot_length, 0.78 * self.L_sleeve)
         z0 = self.path.z_of_s(self.s_prox)
         self.z_bottom = z0
         self.z_ceil = z0 + self.slot_len
@@ -466,7 +469,7 @@ class SplintModel:
         R_o = self.tube.mean_mid_radius(np.minimum(s_m, self.path.s_end)) * math.cos(self.phi_o)
         b = R_o - u
         open_sd = rounded_quadrant(a, b, self.rc)
-        return np.maximum(m, -open_sd)
+        return smax(m, -open_sd, self.rc_tip)
 
     def _hole_ok(self, s_row, phi):
         """Keep-out rules for hole centres: away from rims, the bend and the slot boss."""
@@ -607,7 +610,7 @@ class GuardModel:
         self.s0 = 3.0                                      # leave the PIP knuckle free
         self.s1 = self.s0 + p.guard_length
         self.phi_c = math.radians(p.guard_cover / 2)
-        self.rc = 3.0
+        self.rc = 5.0
 
         # rail: same T as the slot, minus nothing (the slot already has the clearance)
         self.rail_top = sp.z_ceil - 0.25
@@ -655,10 +658,19 @@ class GuardModel:
         shell = rounded_plate(co["n"], m, self.half_t, self.rr)
         rail = self._rail(P)
         hw = min(self.sp.boss_half, 3.2)
-        arm = smin(flat_bar(P, self.Q1, self.K, hw, self.arm_t, 1.4),
-                   flat_bar(P, self.K, self.Q2, hw, self.arm_t, 1.4), 1.5)
-        d = smin(rail, arm, 2.0)
-        d = smin(d, shell, 2.2)
+        # the arm follows a smooth quadratic curve from the rail, over the knuckle, onto the shell
+        pts = [(1 - t) ** 2 * self.Q1 + 2 * (1 - t) * t * self.K + t ** 2 * self.Q2 for t in np.linspace(0, 1, 17)]
+        arm = flat_bar(P, pts[0], pts[1], hw, self.arm_t, 1.5)
+        for a_, b_ in zip(pts[1:-1], pts[2:]):
+            arm = smin(arm, flat_bar(P, a_, b_, hw, self.arm_t, 1.5), 1.2)
+        d = smin(rail, arm, 3.0)
+        d = smin(d, shell, 3.0)
+        # the blends must never creep into the splint's slot pad: carve its envelope out of
+        # everything except the rail, then put the exact rail back
+        sp = self.sp
+        env = rounded_box(P, (sp.x_floor - 3.0, -sp.boss_half - 0.3, sp.z_bottom - 0.4),
+                          (sp.boss_top + 0.12, sp.boss_half + 0.3, sp.z_ceil + 6.0), 0.3)
+        d = np.minimum(smax(d, -env, 0.4), rail)
         # never intrude into the finger
         d = smax(d, -self.finger(P, co), 0.4)
         return d
@@ -682,8 +694,14 @@ class GuardModel:
             bump = np.linalg.norm(P - np.array([sp.x_floor + 0.8 - sp.detent + 0.05, 0, sp.detent_z]), axis=1) - 0.7
             rail = np.minimum(rail, smax(bump, sp.x_floor - 1.0 - P[:, 0], 0.0))
         # cover plate riding on top of the boss: stiffens the rail, and the arm grows from it
+        # cover plate riding on the boss; its top end is rounded off into a nose so it doesn't
+        # read as a square block, and it thickens toward the arm
         plate = rounded_box(P, (sp.boss_top + 0.15, -sp.boss_half, self.rail_bot - 3.0),
-                            (sp.boss_top + 2.0, sp.boss_half, self.rail_top), 0.8)
+                            (sp.boss_top + 2.0, sp.boss_half, self.rail_top), 0.9)
+        # slope the outer face down over the last few mm so the top end tapers instead of ending square
+        x_out, z0, a = sp.boss_top + 2.0, self.rail_top - 5.0, math.radians(22)
+        slope = (P[:, 0] - x_out) * math.cos(a) + (P[:, 2] - z0) * math.sin(a)
+        plate = smax(plate, slope, 1.2)
         return smin(rail, plate, 0.3)
 
     def bounds(self):
@@ -725,40 +743,55 @@ class FingerModel:
         return lo, hi
 
 
-class FitCouponModel:
-    """Small test piece for dialling in the dovetail on a given printer: a block with the
-    real slot (same taper and detent) plus a matching rail tab. `index` (1-4) adds that many
-    ridges on the side so the coupons can be told apart after printing."""
+class FitTestModel:
+    """Dovetail fit test, sized to print in a few minutes with almost no filament and no
+    supports. One small block holds four slots at different clearances (marked with 1 to 4
+    dimples), and one rail tests all four. The block prints with the slots opening upward."""
 
-    def __init__(self, p: SplintParams, clearance: float, index: int = 1):
-        self.sp = SplintModel(p.copy(slot_clearance=clearance, perforate=False))
-        self.index = index
-        sp = self.sp
-        self.lo = np.array([sp.x_floor - 2.2, -sp.boss_half - 1.0, sp.z_bottom])
-        self.hi = np.array([sp.boss_top, sp.boss_half + 1.0, sp.z_ceil + 1.6])
-        # rail tab printed beside the block, same orientation as the guard's rail
-        self.shift = np.array([0.0, 2 * sp.boss_half + 6.0, 0.0])
+    CLEARANCES = (0.08, 0.12, 0.15, 0.20)
+
+    def __init__(self, p: SplintParams, part="block"):
+        self.part = part
+        self.models = [SplintModel(p.copy(slot_clearance=c, perforate=False, slot_length=8.0)) for c in self.CLEARANCES]
+        sp = self.models[0]
+        self.sp = sp
+        self.L = sp.slot_len
+        self.wall = 1.2
+        self.pitch = sp.dt_deep + 2 * max(self.CLEARANCES) + 1.6
+        n = len(self.CLEARANCES)
+        self.y0 = -self.pitch * (n - 1) / 2
 
     def sdf(self, P):
         sp = self.sp
-        block = rounded_box(P, self.lo, self.hi, 0.8)
-        block = smax(block, -sp.slot_cut(P), 0.3)
-        for i in range(self.index):
-            z = self.lo[2] + 2.0 + 1.6 * i
-            ridge = capsule(P, (self.lo[0] + 1.0, self.lo[1], z), (self.hi[0] - 1.0, self.lo[1], z), 0.45)
-            block = smin(block, ridge, 0.2)
-        Q = P - self.shift
-        rail = sp.dovetail(Q, 0.0, sp.z_bottom - 4.0, sp.z_ceil - 0.25, extend_mouth=0.9)
-        if sp.detent > 0:
-            bump = np.linalg.norm(Q - np.array([sp.x_floor + 0.8 - sp.detent + 0.05, 0, sp.detent_z]), axis=1) - 0.7
-            rail = np.minimum(rail, bump)
-        plate = rounded_box(Q, (sp.boss_top + 0.15, -sp.boss_half, sp.z_bottom - 4.0),
-                            (sp.boss_top + 1.5, sp.boss_half, sp.z_ceil - 0.25), 0.6)
-        grip = rounded_box(Q, (sp.x_floor - 1.0, -sp.boss_half - 1, sp.z_bottom - 9.0),
-                           (sp.boss_top + 2.5, sp.boss_half + 1, sp.z_bottom - 3.5), 1.0)
-        tab = smin(smin(rail, plate, 0.3), grip, 0.8)
-        return np.minimum(block, tab)
+        if self.part == "rail":
+            top = sp.z_bottom + self.L - 0.25
+            rail = sp.dovetail(P, 0.0, sp.z_bottom - 4.0, top, extend_mouth=0.9)
+            if sp.detent > 0:
+                bump = np.linalg.norm(P - np.array([sp.x_floor + 0.8 - sp.detent + 0.05, 0, sp.detent_z]), axis=1) - 0.7
+                rail = np.minimum(rail, bump)
+            plate = rounded_box(P, (sp.boss_top + 0.15, -sp.boss_half + 0.6, sp.z_bottom - 4.0),
+                                (sp.boss_top + 1.6, sp.boss_half - 0.6, top), 0.6)
+            grip = rounded_box(P, (sp.x_floor - 0.8, -sp.boss_half, sp.z_bottom - 7.5),
+                               (sp.boss_top + 2.2, sp.boss_half, sp.z_bottom - 3.6), 0.8)
+            return smin(smin(rail, plate, 0.3), grip, 0.6)
+        n = len(self.CLEARANCES)
+        lo = (sp.x_floor - self.wall, self.y0 - self.pitch / 2, sp.z_bottom)
+        hi = (sp.boss_top, self.y0 + (n - 0.5) * self.pitch, sp.z_bottom + self.L + self.wall)
+        d = rounded_box(P, lo, hi, 0.6)
+        for i, m in enumerate(self.models):
+            Q = P.copy()
+            Q[:, 1] -= self.y0 + i * self.pitch
+            d = smax(d, -m.slot_cut(Q), 0.25)
+            for k in range(i + 1):   # 1 to 4 dimples on the closed end to tell the slots apart
+                c = np.array([sp.x_floor + 0.3, self.y0 + i * self.pitch + (k - i / 2) * 1.15, hi[2]])
+                d = smax(d, -(np.linalg.norm(P - c, axis=1) - 0.42), 0.1)
+        return d
 
     def bounds(self):
-        lo = self.lo - np.array([3, 3, 12]); hi = self.hi + self.shift + np.array([5, 3, 3])
-        return lo, hi
+        sp = self.sp
+        n = len(self.CLEARANCES)
+        if self.part == "rail":
+            return (np.array([sp.x_floor - 2, -sp.boss_half - 2, sp.z_bottom - 9.5]),
+                    np.array([sp.boss_top + 4, sp.boss_half + 2, sp.z_bottom + self.L + 2]))
+        return (np.array([sp.x_floor - self.wall - 2, self.y0 - self.pitch / 2 - 2, sp.z_bottom - 2]),
+                np.array([sp.boss_top + 2, self.y0 + (n - 0.5) * self.pitch + 2, sp.z_bottom + self.L + self.wall + 2]))
