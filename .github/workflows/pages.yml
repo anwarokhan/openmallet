@@ -17,6 +17,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install numpy
       - run: python tools/sync_web.py
+      - run: python tools/stamp_versions.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: web }

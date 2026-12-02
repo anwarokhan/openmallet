@@ -26,7 +26,7 @@ function init() {
   if (order.params.guard) show.push("prox_width", "prox_depth");
   $("#fit").innerHTML = show.map(k => `<dt>${FIELDS[k].label}</dt><dd>${(+order.params[k]).toFixed(1)} mm</dd>`).join("");
 
-  const worker = new Worker(new URL("./worker.js?v=20261202b", import.meta.url), { type: "module" });
+  const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   const pyodideIndex = new URLSearchParams(location.search).get("pyodide") || CONFIG.pyodideIndex;
   const pyBase = new URL("../../py/openmallet/", import.meta.url).href;
   worker.postMessage({ type: "init", cfg: { pyodideIndex, pyFiles: CONFIG.pyFiles, pyBase } });
