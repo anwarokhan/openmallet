@@ -66,6 +66,10 @@ def om_files(js_params, step, what, material, printer):
         for q in parts:
             z.writestr(q["name"] + ".stl", stl_bytes(q["verts"], q["faces"], q["name"]))
         z.writestr("params.json", js_params)
+        z.writestr("CREDITS.txt", "OpenMallet by Anwar Khan\nhttps://github.com/anwarokhan/openmallet\n\n"
+                   "These splint files are licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).\n"
+                   "You can print, share, change and sell them. Wherever you share them, a remix of them or\n"
+                   "something made from them, credit: OpenMallet by Anwar Khan, licensed CC BY 4.0.\n")
     return [(bundle_name(p) + "_stl.zip", buf.getvalue())]
 `);
 }

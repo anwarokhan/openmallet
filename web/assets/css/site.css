@@ -607,3 +607,4 @@ details.adv[open] > summary { border-bottom: 3px solid var(--ink); }
 .rs-empty a { color: var(--cal); }
 .rs-dots button { width: 10px; height: 10px; }
 @media (max-width: 760px) { .rs-inner { grid-template-columns: 1fr; min-height: 0; } .rs-track { min-height: 7rem; } }
+.site-foot .foot-license { font-size: var(--t-sm); color: var(--ink-2); }

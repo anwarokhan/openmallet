@@ -82,7 +82,12 @@ pytest tests
 
 ## License
 
-The code is under the MIT License (see `LICENSE`). three.js is MIT-licensed by its authors (`web/vendor/three/LICENSE`).
+OpenMallet is open source, in two parts:
+
+- **The designs** (the splint and guard, every STL and 3MF the generator makes, and the site's renders, diagrams and text) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You can use, share, change and sell them, as long as you credit the designer wherever you share them: *OpenMallet by Anwar Khan, https://github.com/anwarokhan/openmallet, licensed CC BY 4.0*. See `LICENSE-DESIGNS.md`.
+- **The code** (`generator/`, `web/`, `tools/`) is under the MIT License, which also requires keeping the copyright notice with any copy. See `LICENSE`.
+
+three.js is MIT-licensed by its authors (`web/vendor/three/LICENSE`).
 
 ## Live site
 

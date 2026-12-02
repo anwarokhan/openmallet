@@ -221,7 +221,8 @@ def stl_bytes(verts, faces, name="openmallet"):
     rec["n"] = nrm
     rec["v"] = tri
     buf = io.BytesIO()
-    buf.write(name.encode()[:80].ljust(80, b"\0"))
+    head = f"{name} - OpenMallet by Anwar Khan - CC BY 4.0"
+    buf.write(head.encode()[:80].ljust(80, b"\0"))
     buf.write(struct.pack("<I", len(faces)))
     buf.write(rec.tobytes())
     return buf.getvalue()
