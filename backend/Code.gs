@@ -4,9 +4,10 @@
  * Runs as a Google Apps Script web app under the site owner's Google account.
  *   - Reviews are stored in a Google Sheet ("OpenMallet reviews") and their
  *     photos in a Drive folder ("OpenMallet review photos").
- *   - New reviews start as "pending". The owner gets an email with Approve and
- *     Hide links; only approved reviews are shown on the site. The status
- *     column in the sheet can also be edited by hand (approved / hidden / pending).
+ *   - Reviews are published as soon as they're sent, whatever the rating. The
+ *     owner gets an email copy with a Hide link, to be used for spam or abuse
+ *     only. The status column in the sheet can also be edited by hand
+ *     (approved / hidden).
  *   - Contact messages are emailed to the owner, sent with the display name
  *     "OpenMallet", with the visitor's attachments and Reply-To set to them.
  *
@@ -43,7 +44,7 @@ function ensure_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange('C2:C').setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(['pending', 'approved', 'hidden']).build());
+      SpreadsheetApp.newDataValidation().requireValueInList(['approved', 'hidden', 'pending']).build());
     sheetId = ss.getId();
     p.setProperty('SHEET_ID', sheetId);
   }
@@ -165,10 +166,11 @@ function addReview_(b) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    sheet_().appendRow([id, new Date(), 'pending', name, printer, material, rating, text, ids.join(',')]);
+    sheet_().appendRow([id, new Date(), 'approved', name, printer, material, rating, text, ids.join(',')]);
   } finally {
     lock.releaseLock();
   }
+  CacheService.getScriptCache().remove('public');
 
   const base = ScriptApp.getService().getUrl();
   const key = ensure_().key;
@@ -182,9 +184,9 @@ function addReview_(b) {
       '<p><b>' + esc_(name) + '</b> rated their splint <b>' + rating + '/5</b>.</p>' +
       '<p>Printer: ' + esc_(printer) + '<br>Material: ' + esc_(material) + '<br>Photos: ' + ids.length + ' (attached)</p>' +
       '<blockquote style="border-left:4px solid #138377;margin:0;padding:.4em 1em">' + esc_(text).replace(/\n/g, '<br>') + '</blockquote>' +
-      '<p>It won\'t show on the site until you approve it.</p>' +
-      '<p><a href="' + link('approve') + '" style="background:#138377;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">Approve</a>' +
-      ' &nbsp; <a href="' + link('hide') + '">Hide it</a></p>',
+      '<p>This review is already live on the site. Reviews go up as they are sent, good or bad. ' +
+      'Only hide one if it is spam or abusive.</p>' +
+      '<p><a href="' + link('hide') + '">Hide it (spam or abuse only)</a></p>',
     attachments: blobs,
   });
   return { ok: true };

@@ -5,9 +5,10 @@ small Google Apps Script web app that runs under the site owner's Google account
 
 - Reviews are saved to a Google Sheet called **OpenMallet reviews**, and their photos
   to a Drive folder called **OpenMallet review photos**.
-- Each new review emails the owner with **Approve** and **Hide** links. Only approved
-  reviews show on the site. You can also change the `status` column in the sheet
-  to `approved`, `hidden` or `pending` by hand. The site picks up changes within 5 minutes.
+- Reviews go live as soon as they're sent, whatever the rating. Each one is also
+  emailed to the owner with a **Hide** link, which is for spam and abuse only. You can
+  also change the `status` column in the sheet to `approved` or `hidden` by hand. The
+  site picks up changes within 5 minutes.
 - Contact messages arrive in the owner's inbox from "OpenMallet", with the visitor's
   attachments. Hitting Reply answers the visitor.
 

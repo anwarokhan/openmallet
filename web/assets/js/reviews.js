@@ -154,7 +154,8 @@ form.addEventListener("submit", async (e) => {
     counter.textContent = `0 / ${text.maxLength}`;
     $("#rv-material-other").hidden = true;
     clearReviewCache();
-    setStatus("Review sent. Thanks! I read every review before it goes up, so yours will show here soon.", "ok");
+    setStatus("Review sent. Thanks! It's on this page now.", "ok");
+    loadList();
   } catch (err) {
     setStatus(`${err.message} Your review is still filled in, so you can try again.`, "error");
   } finally {

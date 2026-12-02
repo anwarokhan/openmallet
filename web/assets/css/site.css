@@ -410,12 +410,14 @@ dialog.zoom p { color: var(--ink-2); }
 .steps-head p { color: var(--ink-2); margin: 0; }
 .steps li { border-top-color: var(--petg); }
 
-.timeline { position: relative; padding-left: 1.4rem; }
-.timeline::before { content: ""; position: absolute; left: 0; top: .4rem; bottom: .4rem; width: 3px; border-radius: 3px; background: #cfe6e0; }
-.timeline::after { content: ""; position: absolute; left: 0; top: .4rem; width: 3px; border-radius: 3px; background: var(--petg);
-  height: calc((100% - .8rem) * var(--p, 0)); transition: height .1s linear; }
+.timeline { position: relative; padding-left: 2.2rem; --dot: 15px; --dot-y: .3rem; }
+/* the rail runs from the first dot's centre to the last dot's centre (set in home.js) */
+.timeline::before, .timeline::after { content: ""; position: absolute; left: calc(var(--dot) / 2 - 1.5px); top: calc(var(--dot-y) + var(--dot) / 2); width: 3px; }
+.timeline::before { height: var(--rail, 0px); background: #cfe6e0; }
+.timeline::after { height: var(--fill, 0px); background: var(--petg); transition: height .12s linear; }
 .timeline li { grid-template-columns: 6.5rem 1fr; position: relative; }
-.timeline li::before { content: ""; position: absolute; left: calc(-1.4rem - 4px); top: .35rem; width: 11px; height: 11px; border-radius: 50%; background: var(--mint); border: 3px solid var(--petg); }
+.timeline li::before { content: ""; position: absolute; left: -2.2rem; top: var(--dot-y); width: var(--dot); height: var(--dot); box-sizing: border-box; border-radius: 50%; background: var(--paper); border: 3px solid #cfe6e0; transition: background .2s, border-color .2s; z-index: 1; }
+.timeline li.reached::before { background: var(--petg); border-color: var(--petg); }
 .story h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
 .story p { font-size: 1.08rem; line-height: 1.7; }
 

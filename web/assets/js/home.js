@@ -79,9 +79,26 @@ const partsP = loadPackedParts("assets/models/hero.bin");
 
 // ---------- timeline line grows as you read the story ----------
 const tl = document.getElementById("timeline");
+const items = [...tl.children];
 const tick = () => {
-  const r = tl.getBoundingClientRect();
-  const p = Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / r.height));
-  tl.style.setProperty("--p", reduced ? 1 : p.toFixed(3));
+  const top = tl.getBoundingClientRect().top;
+  const ys = items.map((li) => li.offsetTop);
+  const rail = ys[ys.length - 1] - ys[0];
+  const line = reduced ? Infinity : innerHeight * 0.7;
+  let fill = 0;
+  items.forEach((li, i) => {
+    const hit = li.getBoundingClientRect().top < line;
+    li.classList.toggle("reached", hit);
+    if (hit) fill = ys[i] - ys[0];
+  });
+  // grow smoothly towards the next dot while it's coming into view
+  const next = items.findIndex((li) => !li.classList.contains("reached"));
+  if (next > 0 && !reduced) {
+    const prevTop = items[next - 1].getBoundingClientRect().top, nextTop = items[next].getBoundingClientRect().top;
+    const f = Math.min(1, Math.max(0, (line - prevTop) / (nextTop - prevTop)));
+    fill = ys[next - 1] - ys[0] + f * (ys[next] - ys[next - 1]);
+  }
+  tl.style.setProperty("--rail", rail + "px");
+  tl.style.setProperty("--fill", Math.min(rail, fill) + "px");
 };
-addEventListener("scroll", tick, { passive: true }); tick();
+addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
