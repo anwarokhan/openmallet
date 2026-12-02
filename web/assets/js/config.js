@@ -7,5 +7,5 @@ export const CONFIG = {
   downloadStep: 0.15,    // mm, for STL downloads
   splintKitAngles: [5, 10, 15, 20],
   guardKitAngles: [30, 40, 50, 60],
-  repoUrl: "https://github.com/Sandations/openmallet",
+  repoUrl: "https://github.com/anwarokhan/openmallet",
 };
