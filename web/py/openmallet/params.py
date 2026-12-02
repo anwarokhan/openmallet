@@ -71,7 +71,7 @@ class SplintParams:
     # --- guard joint (dovetail). Defaults are tuned for PETG on a Bambu X1C, 0.12 mm layers
     slot_clearance: float = 0.10 # per side at the slot mouth (0.15 let the guard slide too freely)
     slot_taper: float = 0.06     # per side; the slot is this much tighter at its closed end (taper lock)
-    detent: float = 0.8          # height of the snap catch on the rail; 0 turns it off (0.3 and 0.6 pulled out too easily)
+    detent: float = 0.65         # height of the snap catch on the rail; 0 turns it off (0.6 pulled out too easily, 0.8 needed sanding to go in)
     dovetail_width: float = 4.2  # rail width at its wide face
     dovetail_depth: float = 1.8
     dovetail_angle: float = 28.0 # flank angle, degrees (steeper holds the rail in harder)
