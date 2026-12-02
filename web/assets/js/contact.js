@@ -76,5 +76,5 @@ form.addEventListener("submit", async (e) => {
 
 if (!apiReady()) {
   [...form.elements].forEach((el) => { el.disabled = true; });
-  setStatus("The form isn't switched on yet. Email me directly for now.", "");
+  setStatus("The form isn't switched on yet. Please check back soon.", "");
 }

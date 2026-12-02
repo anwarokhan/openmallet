@@ -555,7 +555,6 @@ dialog.zoom p { color: var(--ink-2); }
 .ct-side h2 { font-size: var(--t-md); margin: 1.6rem 0 .4rem; }
 .ct-side h2:first-child { margin-top: 0; }
 .ct-side p { margin: 0 0 .5rem; color: var(--ink-2); }
-.ct-mail { font-family: var(--display); font-weight: 800; font-size: var(--t-md); color: var(--petg-deep); word-break: break-all; }
 .file-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .file-list:empty { display: none; }
 .file-list li { display: flex; align-items: center; gap: .8rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-s); padding: .45rem .7rem; font-size: var(--t-sm); }

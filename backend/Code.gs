@@ -14,7 +14,8 @@
  * Setup: see backend/README.md.
  */
 
-const OWNER_EMAIL = 'akelicopter@gmail.com';
+// Messages go to the Google account the web app runs as (the site owner), so no address is kept in the code.
+const OWNER_EMAIL = Session.getEffectiveUser().getEmail();
 const SITE_URL = 'https://anwarokhan.github.io/openmallet/';
 const FROM_NAME = 'OpenMallet';
 

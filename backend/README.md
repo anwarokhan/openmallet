@@ -17,7 +17,7 @@ small Google Apps Script web app that runs under the site owner's Google account
 1. Go to <https://script.google.com>, signed in to the account that should receive the
    email, and create a new project called `OpenMallet backend`.
 2. Paste `Code.gs` into the editor. In Project Settings, tick "Show appsscript.json"
-   and paste `appsscript.json` too. Change `OWNER_EMAIL` at the top of `Code.gs` if needed.
+   and paste `appsscript.json` too. Messages go to the account the script runs as, so there is no address to fill in.
 3. Pick `setup` in the function menu and press Run. Google asks you to authorize the
    script (it needs Sheets, Drive and sending email as you). This creates the sheet and folder.
 4. Deploy > New deployment > Web app. Execute as **Me**, access **Anyone**. Copy the URL
