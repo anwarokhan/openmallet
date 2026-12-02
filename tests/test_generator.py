@@ -67,8 +67,11 @@ def test_bambu_project_has_settings_and_parts():
     # supports on globally for every object: tree (auto), small overhangs removed
     assert cfg["enable_support"] == "1" and cfg["support_type"] == "tree(auto)"
     assert cfg["support_remove_small_overhang"] == "1"
+    # splints override: no supports (nothing inside the cavity) and an outer-only brim
     ms = z.read("Metadata/model_settings.config").decode()
-    assert "enable_support" not in ms   # no per-object overrides
+    n_splints = sum(1 for q in parts if q["kind"] == "splint")
+    assert ms.count('key="enable_support" value="0"') == n_splints
+    assert ms.count('key="brim_type" value="outer_only"') == n_splints
 
 
 @pytest.mark.parametrize("printer", ["X1C", "X1E", "P1S", "P1P", "A1", "A1M"])

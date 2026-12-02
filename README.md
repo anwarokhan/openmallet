@@ -48,7 +48,7 @@ Holes follow a staggered grid that wraps the finger seamlessly and are cut along
 
 ## Bambu Studio projects
 
-`openmallet/bambu.py` writes a `.3mf` that Bambu Studio opens as a project: every part is placed on one plate, and the settings come from Bambu Lab's own X1 Carbon profiles (0.4 mm nozzle, 0.12 mm Fine, PETG HF, ASA or ABS), flattened from the Bambu Studio repo into `bambu_profiles.json`. On top of those it sets 4 wall loops, a 4 mm outer brim, back seams, and tree supports (auto, small overhangs removed) on every part. The website builds the same file in the browser. The files under `web/files/` are hosted, so the print guide can open them straight in Bambu Studio with the same `bambustudio://open?file=` link MakerWorld uses.
+`openmallet/bambu.py` writes a `.3mf` that Bambu Studio opens as a project: every part is placed on one plate, and the settings come from Bambu Lab's own X1 Carbon profiles (0.4 mm nozzle, 0.12 mm Fine, PETG HF, ASA or ABS), flattened from the Bambu Studio repo into `bambu_profiles.json`. On top of those it sets 4 wall loops, a 4 mm outer brim, back seams, tree supports (auto, small overhangs removed) on the guard, and none on the splints. The website builds the same file in the browser. The files under `web/files/` are hosted, so the print guide can open them straight in Bambu Studio with the same `bambustudio://open?file=` link MakerWorld uses.
 
 ## The guard joint
 

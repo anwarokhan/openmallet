@@ -11,7 +11,8 @@ PETG HF, ASA or ABS filament, flattened into one config the way Bambu Studio sto
 * PETG a little cooler with a bit more fan and a slower outer wall, for a smoother skin
 * ASA left on Bambu's settings (it gets vapor smoothed) with a wider brim against warping
 * ABS the same, with a wider brim still: it shrinks and warps more than ASA
-* supports on for every object: tree (auto), with small overhangs removed; everything else is Bambu's default
+* supports on globally: tree (auto), with small overhangs removed; everything else is Bambu's default
+* splints override that: no supports and an outer-only brim, so nothing grows inside the finger cavity
 """
 from __future__ import annotations
 
@@ -51,6 +52,14 @@ MATERIAL_PROCESS = {
     # smoothed afterwards, so Bambu's own speeds are fine.
     "ABS": {"brim_width": "8"},
 }
+# Per-object overrides for the splints. A splint stands on its rim and needs no support, and
+# tree supports would otherwise reach up inside the finger cavity to hold the fingertip dome,
+# leaving marks on the surface that touches skin. The brim stays on the outside only.
+SPLINT_OBJECT = [
+    ("enable_support", "0"),
+    ("brim_type", "outer_only"),
+]
+
 FILAMENT_OVERRIDES = {
     # PETG oozes and strings when it's hot and under-cooled. 240 instead of 245 and a bit
     # more fan (still moderate, so layers stay well bonded) leave far fewer whiskers.
@@ -161,6 +170,8 @@ def project_bytes(parts, material="PETG", title="OpenMallet splint", printer="X1
                     f'<triangles>{ts}</triangles></mesh></object>')
         items.append(f'<item objectid="{i}" p:UUID="{iid}" transform="1 0 0 0 1 0 0 0 1 {dx:.4f} {dy:.4f} {dz:.4f}" printable="1"/>')
         meta = [("name", p["name"]), ("extruder", "1")]
+        if p.get("kind") == "splint":
+            meta += SPLINT_OBJECT
         settings_objs.append(f'  <object id="{i}">\n' + "".join(
             f'    <metadata key="{k}" value="{val}"/>\n' for k, val in meta) + "  </object>\n")
         plate_insts.append(f'    <model_instance>\n      <metadata key="object_id" value="{i}"/>\n'
