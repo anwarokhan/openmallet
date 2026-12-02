@@ -9,7 +9,7 @@ async function boot(cfg) {
   await py.loadPackage("numpy");
   py.FS.mkdirTree("/pkg/openmallet");
   for (const f of cfg.pyFiles) {
-    const r = await fetch(cfg.pyBase + f);
+    const r = await fetch(cfg.pyBase + f, { cache: "no-cache" });
     if (!r.ok) throw new Error("Couldn't load generator file " + f);
     py.FS.writeFile("/pkg/openmallet/" + f, new Uint8Array(await r.arrayBuffer()));
   }

@@ -332,7 +332,7 @@ function openZoom(k) {
 
 // ------------------------------------------------------------------ worker + viewer
 let viewer = null, built = false, stale = true, building = false, reqId = 0, lastParts = null;
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+const worker = new Worker(new URL("./worker.js?v=20261202b", import.meta.url), { type: "module" });
 const pyBase = new URL("../../py/openmallet/", import.meta.url).href;
 let workerReady = false;
 // ?pyodide=<url> lets you point at a self-hosted Pyodide (handy offline or for testing)
