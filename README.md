@@ -11,7 +11,8 @@ It started as a splint I designed for my dad after he injured his finger. The or
 | Folder | What it is |
 |---|---|
 | `generator/openmallet/` | The generator. Plain Python plus numpy, no CAD kernel needed. |
-| `web/` | The website: homepage, splint creator, cart and checkout. Static files, ready for GitHub Pages. |
+| `web/` | The website: homepage, splint creator, print-file downloads and the print guide. Static files, ready for GitHub Pages. |
+| `future/` | The cart and checkout pages, parked until there's a reason to sell printed splints. |
 | `tests/` | Checks that every preset builds a watertight mesh and that the guard never collides with the splint or the finger. |
 | `tools/` | `sync_web.py` copies the generator into the site and rebuilds the homepage model. `render.py` is a quick preview renderer. |
 | `docs/` | The measurements pulled from the original design, a printing guide, and notes on ordering. |
@@ -22,7 +23,7 @@ It started as a splint I designed for my dad after he injured his finger. The or
 pip install numpy
 cd generator
 python -m openmallet --preset middle --mid-width 16.8 --dip-angle 10 --out ../out
-python -m openmallet --preset original --guard --kit --guard-kit --fit-test --3mf --out ../out
+python -m openmallet --preset original --guard --kit --guard-kit --fit-test --bambu PETG --out ../out
 python -m openmallet --params my_finger.json --out ../out
 ```
 
@@ -44,6 +45,10 @@ Every part is a signed distance function. The finger is a bent tube with an asym
 A block-sparse mesher only evaluates the field near the surface, then numpy surface nets turns it into a watertight mesh. There's no scikit-image or CAD kernel, which is why it runs under Pyodide in the browser. A preview takes about 4 seconds there.
 
 Holes follow a staggered grid that wraps the finger seamlessly and are cut along the surface normal. A hole is dropped if its centre lands too close to a rim, the bend at the joint, or the guard slot, so the plastic stays solid wherever it changes direction or carries load.
+
+## Bambu Studio projects
+
+`openmallet/bambu.py` writes a `.3mf` that Bambu Studio opens as a project: every part is placed on one plate, and the settings come from Bambu Lab's own X1 Carbon profiles (0.4 mm nozzle, 0.12 mm Fine, PETG HF or ASA), flattened from the Bambu Studio repo into `bambu_profiles.json`. On top of those it sets 4 wall loops, a 4 mm outer brim, back seams, and tree supports on the guard only. The website builds the same file in the browser. The files under `web/files/` are hosted, so the print guide can open them straight in Bambu Studio with the same `bambustudio://open?file=` link MakerWorld uses.
 
 ## The guard joint
 

@@ -262,7 +262,6 @@ worker.onmessage = (e) => {
   if (m.type === "built" && m.id === reqId) onBuilt(m);
   if (m.type === "invalid" && m.id === reqId) onInvalid(m.problems);
   if (m.type === "error") { building = false; busy(""); showProblems([`Something went wrong in the generator: ${m.text}`]); updateDock(); }
-  if (m.type === "stl") saveFiles(m.files);
 };
 
 function localProblems() {
@@ -325,7 +324,6 @@ function updateDock() {
   $("#dock-build").hidden = built || building;
   $("#next").hidden = !built && !building;
   $("#next").disabled = !ready;
-  $("#download").disabled = !ready;
   const st = $("#dock-status");
   if (building) st.textContent = "Building your splint…";
   else if (!built) st.textContent = "Build your splint to continue.";
@@ -346,25 +344,8 @@ $("#t-fit").addEventListener("click", () => viewer && viewer.fit());
 $("#next").addEventListener("click", () => {
   const order = { params: params(), choices: { kit: S.kit, guard: S.guard, slot: S.slot, finger: S.finger }, units: S.units, at: Date.now() };
   sessionStorage.setItem("openmallet.order", JSON.stringify(order));
-  location.href = "cart.html";
+  location.href = "download.html";
 });
-
-$("#download").addEventListener("click", () => {
-  $("#download").disabled = true;
-  busy("Making print-quality STL files (this takes a little longer)");
-  worker.postMessage({ type: "stl", id: ++reqId, params: params(), step: CONFIG.downloadStep });
-});
-
-function saveFiles(files) {
-  busy(""); updateDock();
-  for (const f of files) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([f.bytes], { type: "model/stl" }));
-    a.download = f.name + ".stl";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
-}
 
 // placeholder drawing in the empty stage
 $("#placeholder-illo").innerHTML = illustration({ view: "side", dim: "a_dip" }, "");

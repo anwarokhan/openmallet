@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your print files | OpenMallet</title>
+<meta name="description" content="Download your custom splint as STL files or a ready-to-print Bambu Studio project.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
+    <a class="hide-sm" href="index.html#story">The story</a>
+    <a class="hide-sm" href="print-guide.html">Print guide</a>
+    <a href="creator.html">Splint creator</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap">
+  <ol class="crumbs" aria-label="Steps"><li><a href="creator.html">Your splint</a></li><li aria-current="step">Print files</li><li><a href="print-guide.html">Print guide</a></li></ol>
+  <div id="none" class="empty" hidden>
+    <h1>Build a splint first</h1>
+    <p>Your measurements and choices carry over from the splint creator to this page.</p>
+    <a class="btn" href="creator.html">Open the splint creator</a>
+  </div>
+  <div class="order" id="files">
+    <section>
+      <h1 style="font-size:var(--t-2xl)">Your print files</h1>
+      <p class="lede">Everything here is generated from your measurements, right in your browser. Nothing gets uploaded.</p>
+      <ul class="lines" id="lines"></ul>
+      <div class="fit-card">
+        <h3>Your fit</h3>
+        <dl id="fit"></dl>
+        <p style="margin:.8rem 0 0"><a href="creator.html">Change something</a></p>
+      </div>
+    </section>
+    <section>
+      <h2 style="font-size:var(--t-lg)">Download</h2>
+      <fieldset class="choice" style="margin-bottom:1.2rem">
+        <legend>Filament</legend>
+        <div class="seg" role="radiogroup">
+          <input type="radio" name="mat" id="mat-petg" value="PETG" checked><label for="mat-petg">PETG<small>tough, no smoothing</small></label>
+          <input type="radio" name="mat" id="mat-asa" value="ASA"><label for="mat-asa">ASA<small>if you'll vapor smooth</small></label>
+        </div>
+        <p class="how" style="margin:.7rem 0 0;font-size:var(--t-sm)">Acetone vapor smooths ASA but does nothing to PETG. <a href="print-guide.html#filament">Which should I pick?</a></p>
+      </fieldset>
+      <div class="dl-option">
+        <h3>Bambu Studio project</h3>
+        <p>Every part on one plate, already oriented, with the X1 Carbon, 0.12 mm Fine, 4 walls, a brim and supports set up. Open it in Bambu Studio and press print.</p>
+        <button class="btn" id="get-project" type="button">Download Bambu Studio project (.3mf)</button>
+      </div>
+      <div class="dl-option">
+        <h3>STL files</h3>
+        <p>One file per part, plus your measurements in params.json. Use these with any slicer and copy the settings from the print guide.</p>
+        <button class="btn ghost" id="get-stl" type="button">Download STL files (.zip)</button>
+      </div>
+      <p class="busy-line" id="dl-busy" hidden><span class="spinner"></span><span id="dl-text">Starting the generator</span></p>
+      <p class="err" id="dl-err" hidden></p>
+      <p style="margin-top:1.4rem"><a class="btn ghost small" href="print-guide.html">Read the print guide</a></p>
+    </section>
+  </div>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>OpenMallet is an open-source, experimental project. It isn't a medical device and hasn't been reviewed by medical professionals. Check with your doctor or hand therapist before using any splint.</p>
+  <p><a href="https://github.com/Sandations/openmallet">Source on GitHub</a></p>
+</div></footer>
+<script type="module" src="assets/js/download.js"></script>
+</body>
+</html>

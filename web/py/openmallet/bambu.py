@@ -1,0 +1,149 @@
+"""Write a Bambu Studio project (.3mf) with every part on one plate and print settings filled in.
+
+The settings start from Bambu Lab's own system profiles for the X1 Carbon (0.4 mm nozzle,
+"0.12mm Fine" process, and PETG HF or ASA filament), flattened into one config the way
+Bambu Studio stores a project. A few overrides suit a thin, perforated splint:
+
+* 4 wall loops, so a 1.5 mm wall is solid perimeter with no infill around the holes
+* an outer brim, because a splint standing on its rim has a small footprint
+* seams placed at the back
+* supports only on the guard (tree), none on the splints
+"""
+from __future__ import annotations
+
+import io, json, math, os, zipfile, uuid
+import numpy as np
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+MACHINE = "Bambu Lab X1 Carbon 0.4 nozzle"
+PROCESS = "0.12mm Fine @BBL X1C"
+FILAMENTS = {"PETG": "Bambu PETG HF @BBL X1C", "ASA": "Bambu ASA @BBL X1C"}
+APP = "BambuStudio-02.04.00.70"   # version tag Bambu Studio checks before it loads project settings
+BED = 256.0
+
+PROCESS_OVERRIDES = {
+    "wall_loops": "4",
+    "brim_type": "outer_only",
+    "brim_width": "4",
+    "brim_object_gap": "0.1",
+    "seam_position": "back",
+    "enable_support": "0",
+    "outer_wall_speed": "60",
+    "sparse_infill_density": "20%",
+}
+FILAMENT_OVERRIDES = {
+    "PETG": {"fan_max_speed": ["40"], "fan_min_speed": ["20"]},
+    "ASA": {},
+}
+
+
+def _profiles():
+    with open(os.path.join(_HERE, "bambu_profiles.json")) as f:
+        return json.load(f)["profiles"]
+
+
+def project_config(material="PETG"):
+    prof = _profiles()
+    fil_name = FILAMENTS[material]
+    cfg = {}
+    cfg.update(prof[MACHINE])
+    cfg.update(prof[PROCESS])
+    cfg.update(prof[fil_name])
+    cfg.update(PROCESS_OVERRIDES)
+    cfg.update(FILAMENT_OVERRIDES[material])
+    cfg["curr_bed_type"] = "Textured PEI Plate"
+    cfg["print_settings_id"] = PROCESS
+    cfg["printer_settings_id"] = MACHINE
+    cfg["filament_settings_id"] = [fil_name]
+    cfg["inherits_group"] = [PROCESS, fil_name, MACHINE]
+    cfg["different_settings_to_system"] = [
+        ";".join(sorted(PROCESS_OVERRIDES)),
+        ";".join(sorted(FILAMENT_OVERRIDES[material])),
+        "",
+    ]
+    cfg["name"] = "project_settings"
+    cfg["from"] = "project"
+    cfg["version"] = APP.split("-", 1)[1]
+    return cfg
+
+
+def _arrange(parts, gap=8.0):
+    """Shelf-pack part footprints on the plate, centred. Returns XY offsets."""
+    boxes = []
+    for p in parts:
+        v = p["verts"]
+        lo, hi = v.min(0), v.max(0)
+        boxes.append((hi[0] - lo[0], hi[1] - lo[1], lo, hi))
+    order = sorted(range(len(parts)), key=lambda i: -boxes[i][1])
+    x = y = row_h = 0.0
+    pos = {}
+    for i in order:
+        w, h = boxes[i][0], boxes[i][1]
+        if x > 0 and x + w > BED - 20:
+            x, y = 0.0, y + row_h + gap
+            row_h = 0.0
+        pos[i] = (x, y)
+        x += w + gap
+        row_h = max(row_h, h)
+    tot_w = max(pos[i][0] + boxes[i][0] for i in pos)
+    tot_h = max(pos[i][1] + boxes[i][1] for i in pos)
+    ox, oy = (BED - tot_w) / 2, (BED - tot_h) / 2
+    offs = []
+    for i in range(len(parts)):
+        w, h, lo, hi = boxes[i]
+        offs.append((ox + pos[i][0] - lo[0], oy + pos[i][1] - lo[1], -lo[2]))
+    return offs
+
+
+def project_bytes(parts, material="PETG", title="OpenMallet splint"):
+    """parts: list of dicts with name, kind, verts (N,3), faces (M,3)."""
+    offs = _arrange(parts)
+    objs, items, settings_objs, plate_insts = [], [], [], []
+    for i, (p, (dx, dy, dz)) in enumerate(zip(parts, offs), start=1):
+        v = np.asarray(p["verts"], float)
+        f = np.asarray(p["faces"], int)
+        vs = "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in v)
+        ts = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in f)
+        uid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"openmallet/{p['name']}/{i}"))
+        objs.append(f'<object id="{i}" p:UUID="{uid}" type="model"><mesh><vertices>{vs}</vertices>'
+                    f'<triangles>{ts}</triangles></mesh></object>')
+        items.append(f'<item objectid="{i}" p:UUID="{uid}-b" transform="1 0 0 0 1 0 0 0 1 {dx:.4f} {dy:.4f} {dz:.4f}" printable="1"/>')
+        meta = [("name", p["name"]), ("extruder", "1")]
+        if p.get("kind") == "guard":
+            meta += [("enable_support", "1"), ("support_type", "tree(auto)"), ("support_on_build_plate_only", "1")]
+        settings_objs.append(f'  <object id="{i}">\n' + "".join(
+            f'    <metadata key="{k}" value="{val}"/>\n' for k, val in meta) + "  </object>\n")
+        plate_insts.append(f'    <model_instance>\n      <metadata key="object_id" value="{i}"/>\n'
+                           f'      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="{100 + i}"/>\n'
+                           f'    </model_instance>\n')
+
+    md = {
+        "Application": APP, "BambuStudio:3mfVersion": "1", "Title": title,
+        "Designer": "OpenMallet", "Description": "Generated by the OpenMallet splint generator.",
+        "License": "MIT", "Origin": "https://github.com/Sandations/openmallet",
+    }
+    meta_xml = "".join(f'<metadata name="{k}">{v}</metadata>' for k, v in md.items())
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
+             'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
+             'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">\n'
+             f'{meta_xml}\n<resources>{"".join(objs)}</resources>\n<build>{"".join(items)}</build>\n</model>\n')
+    model_settings = ('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + "".join(settings_objs) +
+                      '  <plate>\n    <metadata key="plater_id" value="1"/>\n    <metadata key="plater_name" value="OpenMallet"/>\n'
+                      '    <metadata key="locked" value="false"/>\n' + "".join(plate_insts) + '  </plate>\n</config>\n')
+    ct = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
+          ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
+          ' <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
+          ' <Default Extension="png" ContentType="image/png"/>\n'
+          ' <Default Extension="config" ContentType="text/xml"/>\n</Types>\n')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+            ' <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n'
+            '</Relationships>\n')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", ct)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", model)
+        z.writestr("Metadata/project_settings.config", json.dumps(project_config(material), indent=4))
+        z.writestr("Metadata/model_settings.config", model_settings)
+    return buf.getvalue()

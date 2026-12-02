@@ -9,7 +9,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "generator", "openmallet")
 DST = os.path.join(ROOT, "web", "py", "openmallet")
-FILES = ["__init__.py", "params.py", "geometry.py", "mesher.py", "generate.py"]
+FILES = ["__init__.py", "params.py", "geometry.py", "mesher.py", "generate.py", "bambu.py", "bambu_profiles.json"]
 
 
 def copy_py():

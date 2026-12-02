@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print guide | OpenMallet</title>
+<meta name="description" content="How to print, vapor smooth and fit your OpenMallet splint on a Bambu Lab X1 Carbon.">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="30" height="30">OpenMallet</a>
+  <nav class="nav" aria-label="Main">
+    <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
+    <a class="hide-sm" href="index.html#story">The story</a>
+    <a class="hide-sm" href="print-guide.html">Print guide</a>
+    <a href="creator.html">Splint creator</a>
+  </nav>
+</div></header>
+<main id="main">
+<section class="wrap creator-head">
+  <h1>Print guide</h1>
+  <p class="lede">How to print, finish and put on your splint. The settings are tuned for a Bambu Lab X1 Carbon with a 0.4 mm nozzle. Other printers work too, so copy the settings into your slicer.</p>
+</section>
+
+<section class="wrap guide-files" aria-labelledby="ready">
+  <h2 id="ready" class="g-h2">Ready-to-print files</h2>
+  <div class="file-rows">
+    <div class="file-row">
+      <div><h3>Your splint</h3><p>Made from your measurements on the <a href="download.html">print files</a> page, as a Bambu Studio project or STL files.</p></div>
+      <a class="btn small" href="creator.html">Make your splint</a>
+    </div>
+    <div class="file-row">
+      <div><h3>Dovetail fit test</h3><p>Four small blocks and rails at 0.08, 0.12, 0.15 and 0.20 mm clearance. Print these first to see which fit your printer likes.</p></div>
+      <div class="file-btns"><button class="btn small" data-open="files/fit-test-petg.3mf">Open in Bambu Studio</button><a class="btn ghost small" href="files/fit-test-petg.3mf" download>Download .3mf</a></div>
+    </div>
+    <div class="file-row">
+      <div><h3>The original fit</h3><p>The splint and guard this project started with: 20° fingertip angle, 45° guard. Useful as a sample print to see the design in your hand.</p></div>
+      <div class="file-btns"><button class="btn small" data-open="files/original-fit-petg.3mf">Open in Bambu Studio</button><a class="btn ghost small" href="files/original-fit-petg.3mf" download>Download .3mf</a></div>
+    </div>
+  </div>
+  <p class="how" style="font-size:var(--t-sm)">"Open in Bambu Studio" asks your browser to hand the file to Bambu Studio, the same way MakerWorld does. Bambu Studio may ask whether to trust the site. If nothing happens, download the .3mf and double-click it.</p>
+</section>
+
+<section class="section alt" id="filament">
+  <div class="wrap split">
+    <div>
+      <h2>Pick a filament</h2>
+      <p>Use PETG unless you want to vapor smooth. It's tough, a little flexible, easy to print, and doesn't mind water.</p>
+      <p>Choose ASA if you want the glossy, layer-free finish from acetone vapor. Acetone doesn't affect PETG at all, so a PETG splint won't smooth. ASA prints fine on the X1 Carbon because its enclosure keeps the heat in.</p>
+      <p>Avoid PLA for something you'll wear for weeks. It softens in hot water and in a hot car.</p>
+    </div>
+    <table class="spec-table">
+      <thead><tr><th></th><th>PETG</th><th>ASA</th></tr></thead>
+      <tbody>
+        <tr><th>Bambu profile</th><td>Bambu PETG HF</td><td>Bambu ASA</td></tr>
+        <tr><th>Vapor smoothing</th><td>No</td><td>Yes, with acetone</td></tr>
+        <tr><th>Feel</th><td>Tough, slightly flexible</td><td>Stiffer, matte</td></tr>
+        <tr><th>Water and soap</th><td>Fine</td><td>Fine</td></tr>
+        <tr><th>Needs an enclosure</th><td>No</td><td>Yes (the X1C has one)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <div class="wrap split">
+    <div>
+      <h2>Slicer settings</h2>
+      <p>The Bambu Studio project from the print files page already has all of these set. If you're using the STLs, start from your slicer's 0.12 mm fine profile and change these.</p>
+      <p class="how">Why 4 walls: a 1.5 mm wall is about three and a half lines of plastic, so four loops make it solid with no infill gaps around the holes. Why the brim: a splint standing on its rim touches the plate with a thin ring, and the brim keeps it from tipping over.</p>
+    </div>
+    <table class="spec-table">
+      <tbody>
+        <tr><th>Printer</th><td>Bambu Lab X1 Carbon, 0.4 mm nozzle</td></tr>
+        <tr><th>Process</th><td>0.12 mm Fine</td></tr>
+        <tr><th>Wall loops</th><td>4</td></tr>
+        <tr><th>Brim</th><td>Outer only, 4 mm</td></tr>
+        <tr><th>Seam</th><td>Back</td></tr>
+        <tr><th>Supports</th><td>None on splints. Tree supports, on the plate only, for the guard</td></tr>
+        <tr><th>Plate</th><td>Textured PEI</td></tr>
+        <tr><th>Part cooling (PETG)</th><td>20 to 40 %, for better layer bonding</td></tr>
+        <tr><th>Outer wall speed</th><td>60 mm/s</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section alt" aria-labelledby="steps-h">
+  <div class="wrap">
+    <h2 id="steps-h">Step by step</h2>
+    <ol class="guide-steps">
+      <li>
+        <div><h3>Print the fit test</h3>
+        <p>Print the four fit-test blocks and rails. Slide each rail into its block. The right one slides in with firm thumb pressure and clicks at the end. Count the ridges on the side of the block to see which clearance it is.</p>
+        <p>If it isn't the 0.15 mm one, open the splint creator, go to <em>Guard joint fit</em> at the bottom of the form, and set the slot clearance to match.</p></div>
+        <figure><img src="assets/img/guide/coupons.png" alt="Four fit-test blocks and rails standing on the build plate" loading="lazy"></figure>
+      </li>
+      <li>
+        <div><h3>Print your splint</h3>
+        <p>Open your project in Bambu Studio, check the plate, and print. Splints stand upright on their knuckle end with a brim around them. The guard stands with its rail upright and tree supports under its shell.</p>
+        <p>Standing upright means the dovetail runs vertically, so it flexes along each layer instead of pulling layers apart.</p></div>
+        <figure><img src="assets/img/guide/plate.png" alt="Four splints standing upright and one guard laid out on the build plate" loading="lazy"></figure>
+      </li>
+      <li>
+        <div><h3>Clean it up</h3>
+        <p>Peel the brim off once the plate has cooled. Snap the supports off the guard and trim any nubs with flush cutters. Run a fingertip around every rim and hole. Nothing should catch. If something does, smooth it with fine sandpaper.</p>
+        <p>Wash both parts in warm soapy water.</p></div>
+      </li>
+      <li>
+        <div><h3>Tape the slot (ASA only)</h3>
+        <p>Skip this and the next three steps if you printed in PETG.</p>
+        <p>Acetone vapor softens every surface it reaches, including the slot and rail that need to fit tightly. Put a strip of painter's tape over the slot, and another along the guard's rail.</p></div>
+        <figure class="svgfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-label="A strip of painter's tape covering the guard slot on the back of the splint before smoothing">
+  <rect width="640" height="300" fill="#f8faf9"/>
+  <path d="M150 260 L150 120 Q150 90 180 90 L250 90 Q280 90 280 120 L280 260 Q280 274 266 274 L164 274 Q150 274 150 260 Z" fill="#1f7d76"/>
+  <g fill="#f8faf9"><circle cx="175" cy="140" r="7"/><circle cx="205" cy="160" r="7"/><circle cx="175" cy="185" r="7"/><circle cx="205" cy="210" r="7"/><circle cx="175" cy="235" r="7"/></g>
+  <rect x="232" y="150" width="34" height="124" rx="6" fill="#155c57"/>
+  <rect x="244" y="150" width="10" height="124" fill="#0f4440"/>
+  <rect x="224" y="140" width="52" height="140" rx="3" fill="#f2c230" opacity=".88" transform="rotate(-2 250 210)"/>
+  <path d="M226 142 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6" stroke="#9a7a12" fill="none" transform="rotate(-2 250 210)"/>
+  <line x1="280" y1="200" x2="340" y2="170" stroke="#9a7a12" stroke-width="1.5"/>
+  <text x="346" y="166" font-size="16" font-weight="700" fill="#17252c">Painter's tape over the slot</text>
+  <text x="346" y="188" font-size="14" fill="#44555c">Vapor smooths every surface it touches.</text>
+  <text x="346" y="208" font-size="14" fill="#44555c">Covering the slot keeps the guard's fit.</text>
+  <text x="346" y="228" font-size="14" fill="#44555c">Do the same for the guard's rail.</text>
+</svg>
+</figure>
+      </li>
+      <li>
+        <div><h3>Build the vapor chamber</h3>
+        <p>You need:</p>
+        <ul class="needs">
+          <li>A glass jar or steel pot with a lid, big enough to leave about 3 cm of air around the part</li>
+          <li>Paper towels</li>
+          <li>Pure acetone, from a hardware store, or nail polish remover that says 100% acetone</li>
+          <li>A small heat-proof stand, like a shot glass or an upturned jar lid, wrapped in foil</li>
+          <li>Nitrile gloves</li>
+        </ul>
+        <p>Line the inside walls with paper towel. Wet the towel with acetone until it's damp, with nothing dripping or pooling. Put the stand in the middle and stand the splint on it, knuckle end down. Close the lid.</p></div>
+        <figure class="svgfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-label="Cross-section of a glass jar vapor chamber: paper towel lining the walls, a foil-wrapped stand in the middle, the splint standing on it, lid on top">
+  <rect width="640" height="460" fill="#f8faf9"/>
+  <!-- table -->
+  <rect x="0" y="410" width="640" height="50" fill="#e3e9e8"/>
+  <!-- jar -->
+  <path d="M150 120 Q150 100 170 100 L330 100 Q350 100 350 120 L350 390 Q350 410 330 410 L170 410 Q150 410 150 390 Z" fill="#eef6f7" stroke="#8a989e" stroke-width="4"/>
+  <!-- lid -->
+  <rect x="140" y="78" width="220" height="26" rx="6" fill="#44555c"/>
+  <!-- paper towel lining -->
+  <path d="M162 116 L162 398" stroke="#cfd9d6" stroke-width="16" stroke-linecap="round"/>
+  <path d="M338 116 L338 398" stroke="#cfd9d6" stroke-width="16" stroke-linecap="round"/>
+  <path d="M166 402 L334 402" stroke="#cfd9d6" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#7fb8b2">
+    <circle cx="160" cy="150" r="3"/><circle cx="165" cy="200" r="3"/><circle cx="159" cy="250" r="3"/><circle cx="164" cy="300" r="3"/><circle cx="160" cy="350" r="3"/>
+    <circle cx="340" cy="170" r="3"/><circle cx="335" cy="220" r="3"/><circle cx="341" cy="270" r="3"/><circle cx="336" cy="320" r="3"/><circle cx="340" cy="370" r="3"/>
+  </g>
+  <!-- vapor -->
+  <g fill="none" stroke="#9fc9c4" stroke-width="2" stroke-linecap="round" opacity=".8">
+    <path d="M185 300 q8 -10 0 -20 q-8 -10 0 -20"/><path d="M315 300 q8 -10 0 -20 q-8 -10 0 -20"/>
+    <path d="M190 200 q8 -10 0 -20 q-8 -10 0 -20"/><path d="M310 200 q8 -10 0 -20 q-8 -10 0 -20"/>
+  </g>
+  <!-- stand: foil-wrapped upturned jar lid / shot glass -->
+  <path d="M218 398 L230 330 L270 330 L282 398 Z" fill="#c9d1d4" stroke="#8a989e" stroke-width="2"/>
+  <path d="M226 352 L274 352 M222 376 L278 376" stroke="#e8eef0" stroke-width="3"/>
+  <rect x="214" y="324" width="72" height="8" rx="2" fill="#b7c0c4"/>
+  <image href="assets/img/guide/splint_side.png" x="222" y="160" height="166" preserveAspectRatio="xMidYMax meet" width="103"/>
+  <!-- labels -->
+  <g font-size="15" fill="#17252c">
+    <line x1="360" y1="90" x2="400" y2="70" stroke="#9a7a12" stroke-width="1.5"/><text x="404" y="74">Lid on, so the vapor stays in</text>
+    <line x1="346" y1="150" x2="400" y2="132" stroke="#9a7a12" stroke-width="1.5"/><text x="404" y="128">Glass jar or steel pot</text><text x="404" y="146" fill="#44555c" font-size="13">no plastic: acetone eats some plastics</text>
+    <line x1="344" y1="250" x2="400" y2="222" stroke="#9a7a12" stroke-width="1.5"/><text x="404" y="218">Paper towel, damp with acetone</text><text x="404" y="236" fill="#44555c" font-size="13">damp, never dripping or pooled</text>
+    <line x1="276" y1="196" x2="400" y2="306" stroke="#9a7a12" stroke-width="1.5"/><text x="404" y="304">Splint stands on its knuckle end</text><text x="404" y="322" fill="#44555c" font-size="13">about 3 cm of air on every side</text>
+    <line x1="284" y1="372" x2="400" y2="386" stroke="#9a7a12" stroke-width="1.5"/><text x="404" y="384">Foil-wrapped stand</text><text x="404" y="402" fill="#44555c" font-size="13">keeps the part off the wet towel</text>
+  </g>
+</svg>
+</figure>
+      </li>
+      <li>
+        <div><h3>Smooth it</h3>
+        <p>This is the cold method: no heat at all. Leave the lid on and check every 10 minutes. ASA usually needs 20 to 60 minutes, depending on the room temperature and how wet the towel is.</p>
+        <p>Take it out as soon as the layer lines are gone and the surface looks glossy. If it starts to look droopy or the holes start to close up, it's gone too far. Don't touch the surface while it's soft.</p></div>
+        <figure class="svgfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-label="Before and after: visible layer lines become a smooth glossy surface. Check every 10 minutes.">
+  <rect width="640" height="300" fill="#f8faf9"/>
+  <defs>
+    <pattern id="lines" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#2a8a83"/><rect y="4" width="8" height="2" fill="#1a6c66"/></pattern>
+    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb0a7"/><stop offset=".45" stop-color="#1f7d76"/><stop offset="1" stop-color="#155c57"/></linearGradient>
+  </defs>
+  <rect x="40" y="50" width="200" height="170" rx="18" fill="url(#lines)"/>
+  <rect x="400" y="50" width="200" height="170" rx="18" fill="url(#gl)"/>
+  <path d="M420 70 q40 -6 70 18" stroke="#fff" stroke-opacity=".55" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <text x="140" y="250" text-anchor="middle" font-size="16" font-weight="700" fill="#17252c">Before: layer lines, matte</text>
+  <text x="500" y="250" text-anchor="middle" font-size="16" font-weight="700" fill="#17252c">Done: smooth and glossy</text>
+  <g transform="translate(320 135)">
+    <circle r="44" fill="#fff" stroke="#17252c" stroke-width="4"/>
+    <path d="M0 -30 L0 0 L20 12" stroke="#17252c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M0 -44 A44 44 0 0 1 38 -22 L0 0 Z" fill="#f2c230" opacity=".9"/>
+    <text y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#17252c">check every</text>
+    <text y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#17252c">10 minutes</text>
+  </g>
+</svg>
+</figure>
+      </li>
+      <li>
+        <div><h3>Let it air out</h3>
+        <p>Peel off the tape and leave the parts somewhere with good airflow for 24 hours before wearing them. The surface stays soft and smells of acetone until it's fully dry. Leave the used paper towels outside to dry before you throw them away.</p></div>
+        <figure class="svgfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-label="The smoothed splint resting on a wire rack by an open window for 24 hours">
+  <rect width="640" height="300" fill="#f8faf9"/>
+  <rect x="360" y="30" width="220" height="200" rx="6" fill="#dceff2" stroke="#8a989e" stroke-width="4"/>
+  <line x1="470" y1="30" x2="470" y2="230" stroke="#8a989e" stroke-width="4"/>
+  <path d="M470 34 L560 60 L560 206 L470 226 Z" fill="#eef7f8" stroke="#8a989e" stroke-width="3"/>
+  <g stroke="#9fc9c4" stroke-width="3" fill="none" stroke-linecap="round"><path d="M300 120 q20 -10 40 0 t40 0"/><path d="M300 150 q20 -10 40 0 t40 0"/></g>
+  <rect x="60" y="230" width="300" height="10" rx="3" fill="#8a989e"/>
+  <g stroke="#8a989e" stroke-width="3"><line x1="80" y1="240" x2="80" y2="270"/><line x1="340" y1="240" x2="340" y2="270"/></g>
+  <g stroke="#b7c0c4" stroke-width="2"><line x1="70" y1="226" x2="350" y2="226"/></g>
+  <image href="assets/img/guide/splint_side.png" x="140" y="90" height="136" preserveAspectRatio="xMidYMax meet" width="84"/>
+  <rect x="58" y="40" width="150" height="56" rx="28" fill="#f2c230"/>
+  <text x="133" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#17252c">24 hours</text>
+</svg>
+</figure>
+      </li>
+      <li>
+        <div><h3>Put it on</h3>
+        <p>Rest your hand flat on a table so the fingertip stays straight, then slide the splint on from the fingertip end. The sleeve goes around the middle segment and the cradle sits under your fingertip pad.</p>
+        <p>If you're using the guard, slide its rail into the slot from the knuckle end until it clicks.</p>
+        <p>Check your skin after the first hour. Take it off and talk to your doctor if the skin is white, red or sore, if the finger tingles, or if the tip can droop inside the splint.</p></div>
+        <figure><img src="assets/img/guide/assembled.png" alt="The splint with the knuckle guard clicked into its slot" loading="lazy"></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="notice">
+      <h3>Acetone safety</h3>
+      <p>Acetone vapor catches fire easily. Do the smoothing outdoors or next to an open window, well away from stoves, pilot lights, heaters, candles and anything that sparks. Never heat the chamber. Wear gloves, don't breathe the fumes, and keep it away from children and pets.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>OpenMallet is an open-source, experimental project. It isn't a medical device and hasn't been reviewed by medical professionals. Check with your doctor or hand therapist before using any splint.</p>
+  <p><a href="https://github.com/Sandations/openmallet">Source on GitHub</a></p>
+</div></footer>
+<script type="module" src="assets/js/guide.js"></script>
+</body>
+</html>

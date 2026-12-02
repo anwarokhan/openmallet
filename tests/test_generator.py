@@ -52,3 +52,17 @@ def test_validation_catches_nonsense():
     assert validate(preset("middle", mid_width=60))
     assert validate(preset("middle", hole_d=4, hole_pitch=4.5))
     assert validate(preset("middle", tip_free=20, dist_length=22))
+
+
+def test_bambu_project_has_settings_and_parts():
+    import io, json, zipfile
+    from openmallet.bambu import project_bytes
+    parts = build_parts(original_fit(), step=STEP)
+    z = zipfile.ZipFile(io.BytesIO(project_bytes(parts, "ASA")))
+    cfg = json.loads(z.read("Metadata/project_settings.config"))
+    assert cfg["filament_settings_id"] == ["Bambu ASA @BBL X1C"]
+    assert cfg["layer_height"] == "0.12" and cfg["wall_loops"] == "4"
+    model = z.read("3D/3dmodel.model").decode()
+    assert "BambuStudio-" in model and model.count("<object ") == len(parts)
+    ms = z.read("Metadata/model_settings.config").decode()
+    assert 'key="enable_support" value="1"' in ms   # guard gets supports

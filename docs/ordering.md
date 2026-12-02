@@ -1,4 +1,6 @@
-# Orders and payment
+# Orders and payment (parked)
+
+The site is download-only for now. The cart and checkout pages live in `future/`. Everything below is how they worked and how payment could be added back later.
 
 ## What the site does today
 

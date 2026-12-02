@@ -39,9 +39,27 @@ def om_build(js_params, step, which, finger):
                     "verts": v.astype(np.float32).ravel(), "faces": f.astype(np.uint32).ravel()})
     return {"parts": out}
 
-def om_stl(js_params, step):
-    p = SplintParams.from_dict(json.loads(js_params))
-    return [(q["name"], stl_bytes(q["verts"], q["faces"], q["name"])) for q in build_parts(p, step=step)]
+_cache = {}
+
+def _parts(js_params, step):
+    key = (js_params, step)
+    if key not in _cache:
+        _cache.clear()
+        _cache[key] = build_parts(SplintParams.from_dict(json.loads(js_params)), step=step)
+    return _cache[key]
+
+def om_files(js_params, step, what, material):
+    import io, zipfile
+    from openmallet.bambu import project_bytes
+    parts = _parts(js_params, step)
+    if what == "project":
+        return [("openmallet_" + material.lower() + ".3mf", project_bytes(parts, material))]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for q in parts:
+            z.writestr(q["name"] + ".stl", stl_bytes(q["verts"], q["faces"], q["name"]))
+        z.writestr("params.json", js_params)
+    return [("openmallet_stl.zip", buf.getvalue())]
 `);
 }
 
@@ -63,10 +81,10 @@ onmessage = async (e) => {
       const parts = res.parts.map(p => ({ ...p, verts: new Float32Array(p.verts), faces: new Uint32Array(p.faces) }));
       postMessage({ type: "built", id: m.id, parts, ms: performance.now() - t0 },
         parts.flatMap(p => [p.verts.buffer, p.faces.buffer]));
-    } else if (m.type === "stl") {
-      const files = py.globals.get("om_stl")(JSON.stringify(m.params), m.step).toJs();
+    } else if (m.type === "files") {
+      const files = py.globals.get("om_files")(JSON.stringify(m.params), m.step, m.what, m.material || "PETG").toJs();
       const out = files.map(([name, bytes]) => ({ name, bytes: new Uint8Array(bytes) }));
-      postMessage({ type: "stl", id: m.id, files: out }, out.map(f => f.bytes.buffer));
+      postMessage({ type: "files", id: m.id, files: out }, out.map(f => f.bytes.buffer));
     }
   } catch (err) {
     postMessage({ type: "error", id: m.id, text: String(err && err.message || err) });

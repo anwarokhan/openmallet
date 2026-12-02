@@ -26,7 +26,8 @@ def main(argv=None):
     ap.add_argument("--kit", action="store_true", help="build the 4-angle splint kit")
     ap.add_argument("--guard-kit", action="store_true", help="build the 4-angle guard kit")
     ap.add_argument("--fit-test", action="store_true", help="also build dovetail fit-test coupons")
-    ap.add_argument("--3mf", dest="threemf", action="store_true", help="also write one .3mf with every part")
+    ap.add_argument("--3mf", dest="threemf", action="store_true", help="also write a plain .3mf with every part")
+    ap.add_argument("--bambu", choices=["PETG", "ASA"], help="also write a Bambu Studio project with print settings for this filament")
     for f in fields(SplintParams):
         if f.name in ("splint_kit", "guard_kit"):
             continue
@@ -70,6 +71,11 @@ def main(argv=None):
         path = os.path.join(a.out, "openmallet_parts.3mf")
         open(path, "wb").write(threemf_bytes([(q["name"], q["verts"], q["faces"]) for q in parts]))
         print(f"  {path}")
+    if a.bambu:
+        from .bambu import project_bytes
+        path = os.path.join(a.out, f"openmallet_{a.bambu.lower()}.3mf")
+        open(path, "wb").write(project_bytes([q for q in parts], a.bambu))
+        print(f"  {path}  (Bambu Studio project, {a.bambu})")
     return 0
 
 

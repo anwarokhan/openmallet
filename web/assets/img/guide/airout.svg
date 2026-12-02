@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-label="The smoothed splint resting on a wire rack by an open window for 24 hours">
+  <rect width="640" height="300" fill="#f8faf9"/>
+  <rect x="360" y="30" width="220" height="200" rx="6" fill="#dceff2" stroke="#8a989e" stroke-width="4"/>
+  <line x1="470" y1="30" x2="470" y2="230" stroke="#8a989e" stroke-width="4"/>
+  <path d="M470 34 L560 60 L560 206 L470 226 Z" fill="#eef7f8" stroke="#8a989e" stroke-width="3"/>
+  <g stroke="#9fc9c4" stroke-width="3" fill="none" stroke-linecap="round"><path d="M300 120 q20 -10 40 0 t40 0"/><path d="M300 150 q20 -10 40 0 t40 0"/></g>
+  <rect x="60" y="230" width="300" height="10" rx="3" fill="#8a989e"/>
+  <g stroke="#8a989e" stroke-width="3"><line x1="80" y1="240" x2="80" y2="270"/><line x1="340" y1="240" x2="340" y2="270"/></g>
+  <g stroke="#b7c0c4" stroke-width="2"><line x1="70" y1="226" x2="350" y2="226"/></g>
+  <image href="assets/img/guide/splint_side.png" x="140" y="90" height="136" preserveAspectRatio="xMidYMax meet" width="84"/>
+  <rect x="58" y="40" width="150" height="56" rx="28" fill="#f2c230"/>
+  <text x="133" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#17252c">24 hours</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-label="A strip of painter's tape covering the guard slot on the back of the splint before smoothing">
+  <rect width="640" height="300" fill="#f8faf9"/>
+  <path d="M150 260 L150 120 Q150 90 180 90 L250 90 Q280 90 280 120 L280 260 Q280 274 266 274 L164 274 Q150 274 150 260 Z" fill="#1f7d76"/>
+  <g fill="#f8faf9"><circle cx="175" cy="140" r="7"/><circle cx="205" cy="160" r="7"/><circle cx="175" cy="185" r="7"/><circle cx="205" cy="210" r="7"/><circle cx="175" cy="235" r="7"/></g>
+  <rect x="232" y="150" width="34" height="124" rx="6" fill="#155c57"/>
+  <rect x="244" y="150" width="10" height="124" fill="#0f4440"/>
+  <rect x="224" y="140" width="52" height="140" rx="3" fill="#f2c230" opacity=".88" transform="rotate(-2 250 210)"/>
+  <path d="M226 142 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6" stroke="#9a7a12" fill="none" transform="rotate(-2 250 210)"/>
+  <line x1="280" y1="200" x2="340" y2="170" stroke="#9a7a12" stroke-width="1.5"/>
+  <text x="346" y="166" font-size="16" font-weight="700" fill="#17252c">Painter's tape over the slot</text>
+  <text x="346" y="188" font-size="14" fill="#44555c">Vapor smooths every surface it touches.</text>
+  <text x="346" y="208" font-size="14" fill="#44555c">Covering the slot keeps the guard's fit.</text>
+  <text x="346" y="228" font-size="14" fill="#44555c">Do the same for the guard's rail.</text>
+</svg>
