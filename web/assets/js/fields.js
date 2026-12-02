@@ -133,6 +133,21 @@ export const FIELDS = {
     how: "Diameter of the ventilation holes. They let air reach your skin and let water drain out after washing.",
     illo: { view: "wall", dim: "hole_d" },
   },
+  slot_clearance: {
+    label: "Slot clearance", kind: "length", min: 0.03, max: 0.4, def: 0.15, step: 0.01,
+    how: "The gap between the guard's rail and the splint's slot, on each side, at the open end. 0.15 mm suits PETG on most Bambu printers. Print the fit test and use the slot that slides in with firm thumb pressure.",
+    illo: { view: "joint", dim: "clearance" },
+  },
+  slot_taper: {
+    label: "Taper lock", kind: "length", min: 0, max: 0.15, def: 0.08, step: 0.01,
+    how: "How much tighter the slot gets toward its closed end, on each side. The rail wedges in as it slides home, so it can't rattle loose.",
+    illo: { view: "joint", dim: "taper" },
+  },
+  detent: {
+    label: "Click detent", kind: "length", min: 0, max: 0.5, def: 0.3, step: 0.05,
+    how: "Height of the bump on the rail that clicks into a dimple at the end of the slot. Bigger is harder to pull out. Set 0 to turn the click off.",
+    illo: { view: "joint", dim: "detent" },
+  },
   hole_pitch: {
     label: "Hole spacing", kind: "length", min: 3.0, max: 8.0, def: 4.5, step: 0.1,
     how: "Centre-to-centre distance between holes. Smaller spacing means more airflow and less plastic. Keep at least 1.2 mm of plastic between holes.",

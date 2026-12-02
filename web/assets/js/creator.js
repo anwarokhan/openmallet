@@ -13,21 +13,26 @@ const defaults = () => {
   return {
     finger: "middle", values: { ...v, ...FINGER_DEFAULTS.middle }, units: {},
     kit: "single", guard: "none", slot: "yes", perforate: true, hole_shape: "round",
-    slot_clearance: 0.15, slot_taper: 0.08, detent: 0.25,
     previewSplint: null, previewGuard: null,
   };
 };
-let S = (() => { try { return { ...defaults(), ...JSON.parse(localStorage.getItem(STORE) || "{}") }; } catch { return defaults(); } })();
+let S = (() => {
+  try {
+    const d = defaults(), saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+    return { ...d, ...saved, values: { ...d.values, ...(saved.values || {}) } };
+  } catch { return defaults(); }
+})();
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch {} };
 
 const unitOf = (k) => FIELDS[k].kind === "angle" ? null : (S.units[k] || "mm");
 const toUnit = (mm, u) => mm * UNITS[u].per_mm;
 const fromUnit = (x, u) => x / UNITS[u].per_mm;
+const digitsFor = (u, mm) => (u === "mm" && mm < 1 ? 2 : UNITS[u].digits);
 const fmt = (k, mm) => {
   const f = FIELDS[k];
   if (f.kind === "angle") return `${Math.round(mm)}°`;
   const u = unitOf(k);
-  return `${toUnit(mm, u).toFixed(UNITS[u].digits)} ${UNITS[u].label}`;
+  return `${toUnit(mm, u).toFixed(digitsFor(u, mm))} ${UNITS[u].label}`;
 };
 
 // ------------------------------------------------------------------ parameters for the generator
@@ -46,7 +51,7 @@ function params() {
     wall: v.wall, clearance: v.clearance,
     slot: S.slot === "yes" || guardOn, guard: guardOn,
     perforate: S.perforate, hole_d: v.hole_d, hole_pitch: v.hole_pitch, hole_shape: S.hole_shape,
-    slot_clearance: S.slot_clearance, slot_taper: S.slot_taper, detent: S.detent,
+    slot_clearance: v.slot_clearance, slot_taper: v.slot_taper, detent: v.detent,
     splint_kit: S.kit === "kit", splint_kit_angles: CONFIG.splintKitAngles,
     guard_kit: S.guard === "kit", guard_kit_angles: CONFIG.guardKitAngles,
   };
@@ -85,7 +90,7 @@ function fieldRow(k) {
     const shown = u ? toUnit(mm, u) : mm;
     for (const el of [range, num]) { el.min = lo; el.max = hi; el.step = step; }
     range.value = shown;
-    if (document.activeElement !== num) num.value = u ? shown.toFixed(UNITS[u].digits) : Math.round(shown);
+    if (document.activeElement !== num) num.value = u ? shown.toFixed(digitsFor(u, mm)) : Math.round(shown);
     range.style.setProperty("--fill", `${((shown - lo) / (hi - lo)) * 100}%`);
     if (sel) sel.value = u;
     $(".illo", row).innerHTML = illustration(f.illo, fmt(k, mm));
@@ -138,21 +143,21 @@ function renderForm() {
     holeShapeRow(), fieldRow("hole_d"), fieldRow("hole_pitch"));
 
   const adv = $("#adv-fields");
-  adv.append(miniRow("slot_clearance", "Slot clearance per side", 0.03, 0.4, 0.01, "Gap between the rail and the slot at the open end. 0.15 mm suits PETG on a Bambu X1C at 0.12 mm layers. Print the fit-test coupons from the repo to dial it in."),
-    miniRow("slot_taper", "Taper lock", 0, 0.15, 0.01, "How much tighter the slot gets toward its closed end, so the guard wedges in as it slides home."),
-    miniRow("detent", "Click detent", 0, 0.5, 0.05, "Height of the bump that clicks into the dimple at the end of the slot. Set it to 0 to turn the click off."));
+  adv.append(fieldRow("slot_clearance"), fieldRow("slot_taper"), fieldRow("detent"));
 
   $("#unit-all").addEventListener("change", (e) => {
     const u = e.target.value; if (!u) return;
     for (const k of Object.keys(FIELDS)) if (FIELDS[k].kind === "length") S.units[k] = u;
     save(); refreshAll();
   });
-  for (const name of ["kit", "guard", "slot"]) {
-    document.querySelectorAll(`input[name=${name}]`).forEach(r => {
-      r.checked = r.value === S[name];
-      r.addEventListener("change", () => { S[name] = r.value; if (name === "guard" && r.value !== "none") { S.slot = "yes"; $("#slot-yes").checked = true; } save(); applyChoices(); changed(); });
-    });
-  }
+  document.querySelectorAll(".cfg-group").forEach(gr => {
+    const name = gr.dataset.cfg;
+    gr.querySelectorAll("button[role=radio]").forEach(btn => btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      S[name] = btn.dataset.val;
+      save(); applyChoices(); changed();
+    }));
+  });
   applyChoices();
 }
 
@@ -183,25 +188,30 @@ function holeShapeRow() {
   return d;
 }
 
-function miniRow(key, label, min, max, step, how) {
-  const d = document.createElement("div");
-  d.className = "field"; d.style.gridTemplateColumns = "1fr";
-  d.innerHTML = `<div><div class="head"><label class="name" for="a-${key}">${label}</label></div><p class="how">${how}</p>
-    <div class="ctl"><input type="range" min="${min}" max="${max}" step="${step}" aria-label="${label} slider"><input type="number" id="a-${key}" min="${min}" max="${max}" step="${step}"><span class="unit-fixed">mm</span></div></div>`;
-  const [r, n] = d.querySelectorAll("input");
-  const sync = () => { r.value = S[key]; n.value = S[key]; r.style.setProperty("--fill", `${((S[key] - min) / (max - min)) * 100}%`); };
-  r.addEventListener("input", () => { S[key] = parseFloat(r.value); save(); sync(); changed(); });
-  n.addEventListener("input", () => { const x = parseFloat(n.value); if (Number.isFinite(x)) { S[key] = x; save(); r.value = x; changed(); } });
-  sync();
-  return d;
-}
-
 function refreshAll() {
   document.querySelectorAll(".field[data-key]").forEach(r => r._sync && r._sync());
   document.querySelectorAll("input[name=finger]").forEach(r => r.checked = r.value === S.finger);
 }
 
 function applyChoices() {
+  // options that can't go together get greyed out, with a short reason underneath
+  if (S.slot === "no" && S.guard !== "none") S.guard = "none";
+  const rules = {
+    guard: { one: S.slot === "no" ? "Guards clip into the slot. Choose With slot to add one." : "",
+             kit: S.slot === "no" ? "Guards clip into the slot. Choose With slot to add one." : "" },
+    slot: { no: S.guard !== "none" ? "The guard needs the slot. Choose no guard to drop it." : "" },
+  };
+  document.querySelectorAll(".cfg-group").forEach(gr => {
+    const name = gr.dataset.cfg, notes = [];
+    gr.querySelectorAll("button[role=radio]").forEach(btn => {
+      const why = (rules[name] || {})[btn.dataset.val] || "";
+      btn.disabled = !!why;
+      btn.setAttribute("aria-checked", String(S[name] === btn.dataset.val));
+      btn.title = why;
+      if (why && !notes.includes(why)) notes.push(why);
+    });
+    gr.querySelector(".cfg-note").textContent = notes[0] || "";
+  });
   const guardOn = S.guard !== "none";
   const grp = document.querySelector('[data-group="prox"]');
   if (grp) grp.hidden = !guardOn;
@@ -212,7 +222,7 @@ function applyChoices() {
   document.querySelector('[data-kit="guard"]').hidden = S.guard !== "kit";
   for (const k of ["hole_d", "hole_pitch"]) row(k).hidden = !S.perforate;
   document.querySelector("[data-holes]").hidden = !S.perforate;
-  $("#slot-no").disabled = guardOn;
+  $("#joint-group").hidden = S.slot === "no" && !guardOn;
   $("#t-guard").hidden = !guardOn;
   renderPresets();
 }
@@ -303,6 +313,7 @@ function onBuilt(m) {
   const fit = !built;
   viewer.setParts(m.parts, { fit });
   viewer.toggle("finger", $("#t-finger").getAttribute("aria-pressed") === "true");
+  viewer.toggle("splint", $("#t-splint").getAttribute("aria-pressed") === "true");
   built = true; stale = false; lastParts = m.parts;
   const sp = m.parts.find(p => p.kind === "splint"), gp = m.parts.find(p => p.kind === "guard");
   const fname = S.finger[0].toUpperCase() + S.finger.slice(1);
@@ -337,6 +348,7 @@ function updateDock() {
 
 $("#build").addEventListener("click", build);
 $("#dock-build").addEventListener("click", () => { build(); $(".stage").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
+$("#t-splint").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); viewer && viewer.toggle("splint", on); });
 $("#t-finger").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); viewer && viewer.toggle("finger", on); });
 $("#t-guard").addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); viewer && viewer.toggle("guard", on); });
 $("#t-fit").addEventListener("click", () => viewer && viewer.fit());

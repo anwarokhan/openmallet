@@ -28,7 +28,7 @@ export class Viewer {
     this.root.rotation.x = -Math.PI / 2;           // generator is z-up, three.js is y-up
     this.scene.add(this.root);
     this.meshes = {};
-    this.show = { finger: true, guard: true };
+    this.show = { finger: true, guard: true, splint: true };
 
     this._resize = () => {
       const w = el.clientWidth, h = el.clientHeight;

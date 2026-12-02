@@ -17,15 +17,15 @@
     <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
     <a class="hide-sm" href="index.html#story">The story</a>
     <a class="hide-sm" href="print-guide.html">Print guide</a>
-    <a href="creator.html">Splint creator</a>
+    <a href="creator.html">Splint Lab</a>
   </nav>
 </div></header>
 <main id="main" class="wrap">
-  <ol class="crumbs" aria-label="Steps"><li><a href="creator.html">Your splint</a></li><li aria-current="step">Print files</li><li><a href="print-guide.html">Print guide</a></li></ol>
+  <ol class="crumbs" aria-label="Steps"><li><a href="creator.html">Splint Lab</a></li><li aria-current="step">Print files</li><li><a href="print-guide.html">Print guide</a></li></ol>
   <div id="none" class="empty" hidden>
     <h1>Build a splint first</h1>
-    <p>Your measurements and choices carry over from the splint creator to this page.</p>
-    <a class="btn" href="creator.html">Open the splint creator</a>
+    <p>Your measurements and choices carry over from the Splint Lab to this page.</p>
+    <a class="btn" href="creator.html">Open the Splint Lab</a>
   </div>
   <div class="order" id="files">
     <section>
@@ -40,17 +40,24 @@
     </section>
     <section>
       <h2 style="font-size:var(--t-lg)">Download</h2>
-      <fieldset class="choice" style="margin-bottom:1.2rem">
-        <legend>Filament</legend>
-        <div class="seg" role="radiogroup">
-          <input type="radio" name="mat" id="mat-petg" value="PETG" checked><label for="mat-petg">PETG<small>tough, no smoothing</small></label>
-          <input type="radio" name="mat" id="mat-asa" value="ASA"><label for="mat-asa">ASA<small>if you'll vapor smooth</small></label>
+      <div class="config dl-config">
+        <div class="cfg-group" data-cfg="printer">
+          <p class="cfg-label" id="cfg-printer">Your Bambu printer</p>
+          <div class="cfg-seg cfg-wrap" role="radiogroup" aria-labelledby="cfg-printer" id="printer-pick"></div>
+          <p class="cfg-note" id="printer-note"></p>
         </div>
-        <p class="how" style="margin:.7rem 0 0;font-size:var(--t-sm)">Acetone vapor smooths ASA but does nothing to PETG. <a href="print-guide.html#filament">Which should I pick?</a></p>
-      </fieldset>
+        <div class="cfg-group" data-cfg="mat">
+          <p class="cfg-label" id="cfg-mat">Filament</p>
+          <div class="cfg-seg" role="radiogroup" aria-labelledby="cfg-mat">
+            <button type="button" role="radio" data-val="PETG">PETG<small>tough, no smoothing</small></button>
+            <button type="button" role="radio" data-val="ASA">ASA<small>if you'll vapor smooth</small></button>
+          </div>
+          <p class="cfg-note" id="mat-note">Acetone vapor smooths ASA but does nothing to PETG. <a href="print-guide.html#filament">Which should I pick?</a></p>
+        </div>
+      </div>
       <div class="dl-option">
         <h3>Bambu Studio project</h3>
-        <p>Every part on one plate, already oriented, with the X1 Carbon, 0.12 mm Fine, 4 walls, a brim and supports set up. Open it in Bambu Studio and press print.</p>
+        <p>Every part on one plate, already standing the right way up, with your printer, 0.12 mm Fine, 4 walls, a brim and supports set up. Open it in Bambu Studio and press print.</p>
         <button class="btn" id="get-project" type="button">Download Bambu Studio project (.3mf)</button>
       </div>
       <div class="dl-option">

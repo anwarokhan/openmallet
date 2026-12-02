@@ -191,6 +191,65 @@ function wallDiagram(dim, label) {
   return g;
 }
 
+// ---- free fingertip: splint cradle stops before the tip ------------------------------
+function freeTip(label) {
+  const pts = chain(0, 0, 36, 110);
+  let g = sideFinger(pts, { labels: false });
+  const s1 = END - 30, tipX = pts[pts.length - 1].x + 23;
+  // cradle under the pad, ending where the free tip starts
+  const bot = [];
+  for (let s = DIP - 40; s <= s1; s += 2) { const B = surf(pts, SIDE_BOT, s, -1); bot.push([B[0], B[1] + 5]); }
+  g += `<path d="M ${bot.map(p => p.join(" ")).join(" L ")}" fill="none" stroke="${C.shell}" stroke-width="7" stroke-linecap="round"/>`;
+  const E = surf(pts, SIDE_BOT, s1, -1), T = surf(pts, SIDE_TOP, s1, 1);
+  // shade the part of the fingertip that stays free
+  g += `<path d="M ${E[0]} ${T[1] - 6} L ${tipX + 6} ${T[1] - 6} L ${tipX + 6} ${E[1] + 8} L ${E[0]} ${E[1] + 8} Z" fill="${C.cal}" opacity=".22"/>`;
+  g += `<line x1="${E[0]}" y1="${T[1] - 14}" x2="${E[0]}" y2="${E[1] + 30}" stroke="${C.calDark}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  g += `<line x1="${tipX}" y1="${T[1] + 4}" x2="${tipX}" y2="${E[1] + 30}" stroke="${C.calDark}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  g += dimLine([E[0], E[1] + 26], [tipX, E[1] + 26], "", 0, 0);
+  g += tag((E[0] + tipX) / 2, E[1] + 50, label, "middle");
+  g += `<text x="${E[0] - 6}" y="${T[1] - 20}" text-anchor="end" font-size="11" fill="${C.ink}">pad starts to curve up</text>`;
+  g += `<text x="${(DIP + 30)}" y="${E[1] + 30}" text-anchor="middle" font-size="11" fill="${C.shell}" font-weight="700">splint cradle</text>`;
+  return g;
+}
+
+// ---- guard joint: dovetail rail in its slot ------------------------------------------
+function jointDiagram(dim, label) {
+  const teal = C.shell, rail = "#2f4a57", gap = "#f6dfa0";
+  let g = "";
+  if (dim === "clearance") {
+    // cross-section: a dovetail is narrow at the mouth and wide at the bottom, so the rail can't lift out
+    g += `<rect x="60" y="70" width="300" height="124" rx="14" fill="${teal}"/>`;
+    g += `<path d="M 182 70 L 238 70 L 268 150 L 152 150 Z" fill="${gap}"/>`;                 // slot (with clearance)
+    g += `<path d="M 188 64 L 232 64 L 259 143 L 161 143 Z" fill="${rail}"/>`;                // rail
+    g += `<rect x="140" y="36" width="140" height="30" rx="9" fill="${rail}"/>`;
+    g += `<text x="76" y="94" font-size="11" fill="#fff">splint</text><text x="210" y="56" text-anchor="middle" font-size="11" fill="#fff">guard rail</text>`;
+    g += dimLine([268, 150], [259, 143], "", 0, 0) + `<line x1="268" y1="150" x2="300" y2="168" stroke="${C.calDark}" stroke-width="1.4"/>` + tag(304, 174, label, "start");
+    g += `<text x="210" y="216" text-anchor="middle" font-size="12" fill="${C.ink}">cut across the slot</text>`;
+  } else if (dim === "taper") {
+    // looking down the slot: walls close in toward the far end
+    g += `<rect x="40" y="60" width="340" height="110" rx="14" fill="${teal}"/>`;
+    g += `<path d="M 60 92 L 360 102 L 360 128 L 60 138 Z" fill="${gap}"/>`;
+    g += `<path d="M 60 98 L 352 105 L 352 125 L 60 132 Z" fill="${rail}"/>`;
+    g += `<text x="64" y="84" font-size="11" fill="#fff">open end</text><text x="356" y="84" text-anchor="end" font-size="11" fill="#fff">closed end</text>`;
+    g += dimLine([360, 102], [360, 128], "", 0, 0) + dimLine([60, 92], [60, 138], "", 0, 0);
+    g += tag(210, 200, label + " tighter", "middle");
+    g += `<text x="210" y="225" text-anchor="middle" font-size="12" fill="${C.ink}">seen from above, along the slot</text>`;
+  } else {
+    // side cut: a bump under the rail drops into a dimple near the closed end of the slot
+    g += `<rect x="40" y="112" width="340" height="70" rx="12" fill="${teal}"/>`;
+    g += `<path d="M 300 112 m -16 0 a 16 12 0 0 0 32 0 Z" fill="${gap}"/>`;
+    g += `<rect x="40" y="70" width="300" height="40" rx="8" fill="${rail}"/>`;
+    g += `<path d="M 286 110 a 14 10 0 0 0 28 0 Z" fill="${rail}"/>`;
+    g += `<rect x="340" y="70" width="40" height="112" rx="8" fill="${teal}"/>`;
+    g += `<line x1="324" y1="110" x2="324" y2="120" stroke="${C.calDark}" stroke-width="2"/>` + dimLine([330, 110], [330, 121], "", 0, 0);
+    g += tag(250, 212, label + " bump", "middle");
+    g += `<text x="56" y="95" font-size="11" fill="#fff">guard rail</text><text x="56" y="152" font-size="11" fill="#fff">splint, slot floor</text>`;
+    g += `<text x="300" y="56" text-anchor="middle" font-size="12" fill="${C.ink}">clicks in here</text>`;
+    g += `<line x1="300" y1="62" x2="300" y2="104" stroke="${C.calDark}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+  }
+  return g;
+}
+
 // ---- public ---------------------------------------------------------------------------
 export function illustration(spec, label = "") {
   const { view, dim } = spec;
@@ -198,6 +257,13 @@ export function illustration(spec, label = "") {
   let vb = "0 0 420 230";
   if (view === "wall") {
     body = wallDiagram(dim, label);
+  } else if (view === "joint") {
+    body = jointDiagram(dim, label);
+  } else if (dim === "len_free") {
+    const pts = chain(0, 0, 36, 110);
+    body = freeTip(label);
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    vb = `${(Math.min(...xs) - 12).toFixed(0)} ${(Math.min(...ys) - 96).toFixed(0)} ${(Math.max(...xs) - Math.min(...xs) + 52).toFixed(0)} ${(188).toFixed(0)}`;
   } else if (view === "top") {
     const pts = chain(0, 0, 36, 110);
     body = topFinger(pts);
@@ -222,7 +288,7 @@ export function illustration(spec, label = "") {
     if (dim === "a_dip") body += angleArc(pts, DIP, 0, 0, label, 50);
     if (dim === "a_pip") body += angleArc(pts, PIP, 0, 0, label, 50);
   }
-  const caption = view === "top" ? "Seen from above, nail up" : view === "side" ? "Seen from the side, nail up, fingertip to the right" : "Cut through the splint wall";
+  const caption = view === "top" ? "Seen from above, nail up" : view === "side" ? "Seen from the side, nail up, fingertip to the right" : view === "joint" ? "The guard's rail in the splint's slot" : "Cut through the splint wall";
   return `<svg viewBox="${vb}" role="img" aria-label="${caption}" xmlns="http://www.w3.org/2000/svg" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${body}</svg>`;
 }
 

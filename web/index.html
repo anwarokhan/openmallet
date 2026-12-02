@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenMallet: custom-fit mallet finger splints</title>
-<meta name="description" content="An open-source, perforated mallet finger splint generated from your own finger measurements.">
+<meta name="description" content="An open-source, perforated mallet finger splint generated from your own finger measurements. Print it on your Bambu printer.">
 <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site.css">
 <script type="importmap">{"imports": {"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"}}</script>
@@ -17,118 +17,109 @@
     <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
     <a class="hide-sm" href="index.html#story">The story</a>
     <a class="hide-sm" href="print-guide.html">Print guide</a>
-    <a href="creator.html" >Splint creator</a>
+    <a href="creator.html" >Splint Lab</a>
   </nav>
 </div></header>
 <main id="main">
-<section class="hero">
-  <div class="wrap">
-    <div>
+<section class="hero night">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
       <h1>A mallet finger splint built from your own measurements</h1>
-      <p class="lede">Measure your finger with calipers, choose the angle, and get a perforated splint that fits you. Air reaches your skin, water drains out, and your fingertip stays free so you can keep typing.</p>
+      <p class="lede">Measure your finger, pick the angle, and print a perforated splint that fits you. Air reaches your skin, water drains out, and your fingertip stays free so you can keep typing.</p>
       <div class="hero-actions">
-        <a class="btn" href="creator.html">Make your splint</a>
-        <a class="btn ghost" href="print-guide.html">Print guide</a>
+        <a class="btn glow" href="creator.html">Open the Splint Lab</a>
+        <a class="btn ghost-light" href="#story">Why I built it</a>
       </div>
+      <p class="hero-meta">Free and open source. Ready-made Bambu Studio projects for the X1, P1 and A1 series.</p>
     </div>
     <figure class="hero-stage" id="hero-stage" aria-label="3D model of the splint and knuckle guard on a finger. Drag to turn it.">
       <div class="callouts" id="callouts" aria-hidden="true">
-        <svg viewBox="0 0 100 95" preserveAspectRatio="none" width="100%" height="100%">
-          <path class="dl" d="M 26 15.5 L 40 15.5 L 52 12" vector-effect="non-scaling-stroke"/>
-          <path class="dl" d="M 72 28 L 63 28 L 52 38" vector-effect="non-scaling-stroke"/>
-          <path class="dl" d="M 27 51 L 37 51 L 45 52.5" vector-effect="non-scaling-stroke"/>
-          <path class="dl" d="M 73 62 L 69 62 L 66 58" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <span class="htag" style="left:3%;top:13%">20° fingertip angle</span>
-        <span class="htag" style="right:3%;top:26%">Ø 2.0 mm vent holes</span>
-        <span class="htag" style="left:3%;top:50.5%">16.0 mm sleeve bore</span>
-        <span class="htag" style="right:3%;top:60%">Knuckle guard, 45°</span>
+        <span class="htag" style="left:4%;top:10%">20° fingertip angle</span>
+        <span class="htag" style="right:4%;top:30%">Ø 2.0 mm vent holes</span>
+        <span class="htag" style="left:4%;top:56%">Fitted sleeve</span>
+        <span class="htag" style="right:4%;top:74%">Knuckle guard</span>
       </div>
       <p class="note">The original fit, rebuilt. Drag to turn it.</p>
     </figure>
   </div>
 </section>
 
-<section class="section alt" id="mallet-finger">
-  <div class="wrap split">
-    <div>
+<section class="section" id="mallet-finger">
+  <div class="wrap split-60">
+    <div class="reveal">
       <h2>What mallet finger is</h2>
-      <p>The tendon that straightens the tip of your finger tears, or pulls a small chip of bone off with it. After that, the fingertip droops and you can't lift it on your own. It often happens when something hits the end of a straight finger, like a ball, a door or tucking in a bedsheet.</p>
-      <p>Most mallet fingers heal without surgery. The usual treatment is a splint that holds the fingertip straight, worn day and night for about six weeks if a bit of bone came off and about eight weeks if it's only the tendon. If the tip bends even once during that time, the healing tendon can stretch and the clock can start over.</p>
-      <p>Wearing anything that long is hard on the skin. Skin irritation is a known problem with mallet splints, and a splint that has to come off for every hand wash is one more chance for the tip to bend.</p>
-      <p><a href="https://orthoinfo.aaos.org/en/diseases--conditions/mallet-finger-baseball-finger">Mallet finger on OrthoInfo (AAOS)</a> and <a href="https://www.nhs.uk/conditions/mallet-finger/">the NHS page</a> are good places to read more.</p>
+      <p>The tendon that straightens the tip of your finger tears, or pulls a small chip of bone off with it. The fingertip droops and you can't lift it on your own. It often happens when something hits the end of a straight finger, like a ball or a door.</p>
+      <p>Most mallet fingers heal without surgery. The usual treatment is a splint that holds the fingertip straight, worn day and night for about six weeks if a bit of bone came off and about eight weeks if it's only the tendon. If the tip bends even once in that time, the healing tendon can stretch and the clock can start over.</p>
+      <p>Wearing anything that long is hard on the skin. Irritation is a known problem with mallet splints, and a splint you have to take off for every hand wash is one more chance for the tip to bend.</p>
+      <p class="small-links"><a href="https://orthoinfo.aaos.org/en/diseases--conditions/mallet-finger-baseball-finger">OrthoInfo (AAOS)</a> and <a href="https://www.nhs.uk/conditions/mallet-finger/">the NHS</a> have good pages on it.</p>
     </div>
-    <div style="display:grid;gap:1rem">
-      <figure class="figure"><div id="pose-injured"></div><figcaption>Injured: the tendon can't hold the fingertip up, so it droops.</figcaption></figure>
-      <figure class="figure"><div id="pose-splinted"></div><figcaption>Splinted: a sleeve around the middle segment and a cradle under the fingertip hold it straight or slightly back while it heals.</figcaption></figure>
+    <div class="pose-stack reveal">
+      <figure class="figure"><div id="pose-injured"></div><figcaption>Injured: the tendon can't hold the tip up, so it droops.</figcaption></figure>
+      <figure class="figure"><div id="pose-splinted"></div><figcaption>Splinted: a sleeve on the middle segment and a cradle under the pad hold it straight while it heals.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="scrolly night" id="how" aria-label="How the splint fits together">
+  <div class="wrap scrolly-grid">
+    <div class="scrolly-sticky"><div class="scrolly-stage" id="scrolly-stage"></div></div>
+    <div class="scrolly-steps">
+      <article class="sstep" data-step="0"><p class="sstep-n">01</p><h3>A sleeve that fits your middle segment</h3><p>It's sized from your caliper measurements, with a quarter millimetre of clearance so it slides on and stays put. The sleeve is sized to clear your knuckle, so it goes on easily and doesn't bulge at the joint.</p></article>
+      <article class="sstep" data-step="1"><p class="sstep-n">02</p><h3>A cradle that holds the tip at your angle</h3><p>Under the pad, tilted anywhere from straight to 30° back. It stops before your fingertip curves up toward the nail, so you can still type, text and pick things up.</p></article>
+      <article class="sstep" data-step="2"><p class="sstep-n">03</p><h3>Holes everywhere they're safe</h3><p>Ventilation holes cover the splint so air reaches your skin and water drains out. They stay off the rims, the bend at the joint and the guard slot, where the plastic needs to be solid.</p></article>
+      <article class="sstep" data-step="3"><p class="sstep-n">04</p><h3>A guard that clicks in</h3><p>The optional knuckle guard slides into a dovetail on the back of the splint and clicks into place. It sets how far your middle knuckle can go, and pulls back out when you don't need it.</p></article>
     </div>
   </div>
 </section>
 
 <section class="section">
-  <div class="wrap split">
-    <div>
-      <h2>What's different about this one</h2>
-      <p>Off-the-shelf mallet splints come in a few sizes and are made of solid plastic. This one is generated from your measurements and printed in PETG, so it fits the finger it's for.</p>
-      <p><a class="btn ghost small" href="creator.html">See it with your sizes</a></p>
-    </div>
-    <ul class="specs">
-      <li><div class="val">Ø 2.0 mm<small>vent holes</small></div><div><h3>Holes all over</h3><p>Air gets to your skin and water drains out after you wash. Holes stay clear of rims, the bend at the knuckle and the guard slot, where the plastic needs to be solid.</p></div></li>
-      <li><div class="val">6 mm<small>free fingertip</small></div><div><h3>Your fingertip stays usable</h3><p>The cradle stops before your fingertip curves up toward the nail, so the pad is free for typing, texting and picking things up.</p></div></li>
-      <li><div class="val">0 to 30°<small>fingertip angle</small></div><div><h3>You choose the angle</h3><p>Pick one angle, or print a kit of four splints at different angles and keep the one that feels right. Your doctor can tell you what to aim for.</p></div></li>
-      <li><div class="val">Optional<small>knuckle guard</small></div><div><h3>A guard for the middle knuckle</h3><p>A separate piece slides into a dovetail slot on the back of the splint and clicks into place. It sets how far your middle knuckle can go, at an angle you choose.</p></div></li>
-      <li><div class="val">No sharp edges<small>anywhere</small></div><div><h3>Every edge is rounded</h3><p>Rims, holes and the guard slot are all fully rounded by the way the model is built, so nothing digs in.</p></div></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section alt">
   <div class="wrap">
-    <h2>How it works</h2>
+    <div class="steps-head reveal"><h2>From calipers to a splint on your finger</h2><p>Measuring takes about ten minutes. The rest is your printer's job.</p></div>
     <ol class="steps">
-      <li><h3>Measure</h3><p>About a dozen caliper measurements. Each one has a drawing showing where the jaws go.</p></li>
-      <li><h3>Choose</h3><p>Pick the fingertip angle or a kit of four, and add the knuckle guard if you want it.</p></li>
-      <li><h3>Preview</h3><p>The generator runs right in your browser and shows your splint on a model of your finger.</p></li>
-      <li><h3>Print</h3><p>Download a Bambu Studio project with every setting filled in, or plain STL files, and follow the print guide.</p></li>
+      <li class="reveal"><h3>Measure</h3><p>About a dozen caliper measurements. Each one has a drawing of where the jaws go.</p></li>
+      <li class="reveal"><h3>Choose</h3><p>Pick the fingertip angle or a kit of four, and add the knuckle guard if you want it.</p></li>
+      <li class="reveal"><h3>Preview</h3><p>The generator runs in your browser and shows the splint on a model of your finger.</p></li>
+      <li class="reveal"><h3>Print</h3><p>Download a Bambu Studio project with every setting filled in, or plain STLs, and follow the print guide.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="section" id="story">
-  <div class="wrap split">
-    <div>
-      <h2>Why I built it</h2>
-      <p>My dad got mallet finger. He was given a few different splints, and none of them worked well for everyday life. The tight plastic kept air off his skin, which left it soft and tender. He had to take the splint off to wash his hands or shower. He's a software designer and types all day, so a stiff tube on his fingertip got in the way of everything.</p>
-      <p>So I started designing one for him in Fusion 360 and printing it. Each version came from something he told me after wearing the last one: too thick, too much movement at the wrong joint, skin going mushy. He wore the result and says it worked for him.</p>
-      <p>Those first models were rough. I was new to CAD, and the files were so tangled that changing one dimension would break half the model. In late 2026 I rebuilt the whole design as an open-source generator, so anyone can enter their own measurements and get a splint that fits them.</p>
+<section class="section mint" id="story">
+  <div class="wrap split-60">
+    <div class="story reveal">
+      <h2>Hi, I'm Anwar.</h2>
+      <p>OpenMallet started with my dad's finger. When he got mallet finger, an injured tendon that left his fingertip drooping, his doctor prescribed a splint that was bulky, hard to keep on, and so airtight that the skin underneath turned tender and mushy. He had to take it off every time he washed his hands. As a software engineer who spends his day at a keyboard, he asked me for something better, something he could actually type with.</p>
+      <p>So I opened Fusion 360. My favorite part of engineering is the moment a design leaves the screen and the real world starts arguing with it, and this splint argued a lot. My first version fit perfectly in CAD. On his hand it was thick, and it held two joints when it only needed to hold one. A later one held the joint fine but trapped moisture, so I covered it in holes and switched to PETG. Each time he'd wear it, tell me what bugged him, and I'd go back to the model. I still have a ziplock bag holding about forty finger splints, every one made for my dad.</p>
+      <p>The day he said, "You know, with this splint, my typing feels almost back to normal," I knew it was working. He had to wear it all day; I only had to make it.</p>
+      <p>The final version cost a few cents in filament and fit his life better than the prescribed one. But most people with the same injury don't get the chance to experiment that we had. So I rebuilt the whole design from scratch as an open-source generator. You measure your own finger, and the Splint Lab builds a splint around it.</p>
+      <p>I haven't made a clinical device, and no doctor has reviewed this. It's what I learned from one very patient tester, opened up so other people can try it and tell me what to change.</p>
     </div>
     <div>
-      <ol class="timeline">
-        <li><time datetime="2023-11-16">16 Nov 2023</time><div><h3>First model</h3><p>A rough, thick first print with smooth edges, based on the splint my dad already had.</p></div></li>
-        <li><time datetime="2023-11-28">28 Nov 2023</time><div><h3>New fit</h3><p>The first version held both of the last two joints. The new one only holds the injured joint.</p></div></li>
-        <li><time datetime="2023-12-15">15 Dec 2023</time><div><h3>Optional guard</h3><p>A removable guard that slides into a slot, for the middle knuckle.</p></div></li>
-        <li><time datetime="2024-01-14">14 Jan 2024</time><div><h3>Perforation</h3><p>Holes all over and a switch to PETG, after his skin got soft and irritated under solid plastic.</p></div></li>
-        <li><time datetime="2026-12">Dec 2026</time><div><h3>Rebuilt as a generator</h3><p>Every dimension of his splint was measured off the old model and rebuilt as a parametric design anyone can size to their own finger.</p></div></li>
+      <ol class="timeline" id="timeline">
+        <li class="reveal"><time datetime="2023-11-16">Nov 2023</time><div><h3>First model</h3><p>Rough and thick, based on the splint he already had.</p></div></li>
+        <li class="reveal"><time datetime="2023-11-28">Nov 2023</time><div><h3>New fit</h3><p>Holds only the injured joint instead of the last two.</p></div></li>
+        <li class="reveal"><time datetime="2023-12-15">Dec 2023</time><div><h3>Knuckle guard</h3><p>A removable piece that slides into a slot.</p></div></li>
+        <li class="reveal"><time datetime="2024-01-14">Jan 2024</time><div><h3>Holes and PETG</h3><p>After his skin went soft under solid plastic.</p></div></li>
+        <li class="reveal"><time datetime="2026-12">Dec 2026</time><div><h3>OpenMallet</h3><p>Every dimension measured off his splint and rebuilt so anyone can size it to their own finger.</p></div></li>
       </ol>
     </div>
   </div>
 </section>
 
-<section class="section alt">
+<section class="section">
   <div class="wrap">
-    <div class="notice">
+    <div class="notice reveal">
       <h3>Read this before you use it</h3>
-      <p>OpenMallet is an experimental, open-source design. It isn't a medical device. It hasn't been reviewed or approved by doctors or any regulator, and I'm not affiliated with any medical organisation. The one person who has worn it long term is my dad.</p>
+      <p>OpenMallet is an experimental, open-source design. It isn't a medical device, it hasn't been reviewed or approved by doctors or any regulator, and I'm not affiliated with any medical organisation. The one person who has worn it long term is my dad.</p>
       <p>See a doctor or hand therapist about your injury, and ask them before using this splint. Stop wearing it and get advice if your skin turns white, red or sore, if your finger tingles or goes numb, or if the fingertip can droop inside the splint.</p>
     </div>
   </div>
 </section>
 
-<section class="section cta-band">
-  <div class="wrap">
-    <h2>Make one that fits your finger</h2>
-    <p>Have calipers handy. It takes about ten minutes to measure.</p>
-    <a class="btn" href="creator.html">Open the splint creator</a>
+<section class="section cta-band night">
+  <div class="wrap cta-grid reveal">
+    <div><h2>Make one that fits your finger</h2><p>Have calipers handy. Measuring takes about ten minutes.</p></div>
+    <a class="btn glow" href="creator.html">Open the Splint Lab</a>
   </div>
 </section>
 </main>

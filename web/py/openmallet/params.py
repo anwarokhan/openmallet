@@ -63,13 +63,13 @@ class SplintParams:
     # --- guard joint (dovetail). Defaults are tuned for PETG on a Bambu X1C, 0.12 mm layers
     slot_clearance: float = 0.15 # per side at the slot mouth
     slot_taper: float = 0.08     # per side; the slot is this much tighter at its closed end (taper lock)
-    detent: float = 0.25         # click bump height; 0 turns the detent off
+    detent: float = 0.3          # click bump height; 0 turns the detent off
     dovetail_width: float = 4.2  # rail width at its wide face
     dovetail_depth: float = 1.8
-    dovetail_angle: float = 22.0 # flank angle, degrees
+    dovetail_angle: float = 28.0 # flank angle, degrees (steeper holds the rail in harder)
     slot_floor: float = 1.0      # plastic between the slot and the finger
     boss_side_wall: float = 1.3  # plastic beside the slot
-    slot_length: float = 11.0
+    slot_length: float = 13.0   # longer slot = more grip and less wobble
 
     # --- kits --------------------------------------------------------------
     splint_kit: bool = False

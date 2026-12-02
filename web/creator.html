@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splint creator | OpenMallet</title>
+<title>Splint Lab | OpenMallet</title>
 <meta name="description" content="Measure your finger and generate a custom-fit, perforated mallet finger splint in 3D.">
 <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site.css">
@@ -17,37 +17,40 @@
     <a class="hide-sm" href="index.html#mallet-finger" >Mallet finger</a>
     <a class="hide-sm" href="index.html#story">The story</a>
     <a class="hide-sm" href="print-guide.html">Print guide</a>
-    <a href="creator.html" aria-current="page">Splint creator</a>
+    <a href="creator.html" aria-current="page">Splint Lab</a>
   </nav>
 </div></header>
 <main id="main">
 <section class="wrap creator-head">
-  <h1>Make a splint for your finger</h1>
-  <p class="lede">Pick what you need, measure your finger with calipers, and see your splint in 3D before you print it. Every measurement has a drawing that shows where the caliper goes.</p>
+  <h1>Splint Lab</h1>
+  <p class="lede">Pick what you need, measure your finger with calipers, and watch your splint take shape in 3D. Every measurement has a drawing that shows where the calipers go.</p>
 
-  <div class="choices">
-    <fieldset class="choice">
-      <legend>Splint</legend>
-      <div class="seg" role="radiogroup">
-        <input type="radio" name="kit" id="kit-single" value="single" checked><label for="kit-single">One splint<small>at your chosen angle</small></label>
-        <input type="radio" name="kit" id="kit-kit" value="kit"><label for="kit-kit">Angle kit<small>4 splints to compare</small></label>
+  <div class="config" role="group" aria-label="What to make">
+    <div class="cfg-group" data-cfg="kit">
+      <p class="cfg-label" id="cfg-kit">Splint</p>
+      <div class="cfg-seg" role="radiogroup" aria-labelledby="cfg-kit">
+        <button type="button" role="radio" data-val="single">One splint<small>at the angle you pick</small></button>
+        <button type="button" role="radio" data-val="kit">Angle kit<small>4 splints, 4 angles</small></button>
       </div>
-    </fieldset>
-    <fieldset class="choice">
-      <legend>Knuckle guard</legend>
-      <div class="seg" role="radiogroup">
-        <input type="radio" name="guard" id="guard-none" value="none" checked><label for="guard-none">None</label>
-        <input type="radio" name="guard" id="guard-one" value="one"><label for="guard-one">Guard<small>one angle</small></label>
-        <input type="radio" name="guard" id="guard-kit" value="kit"><label for="guard-kit">Guard kit<small>4 angles</small></label>
+      <p class="cfg-note"></p>
+    </div>
+    <div class="cfg-group" data-cfg="guard">
+      <p class="cfg-label" id="cfg-guard">Knuckle guard</p>
+      <div class="cfg-seg" role="radiogroup" aria-labelledby="cfg-guard">
+        <button type="button" role="radio" data-val="none">None<small>splint only</small></button>
+        <button type="button" role="radio" data-val="one">Guard<small>one angle</small></button>
+        <button type="button" role="radio" data-val="kit">Guard kit<small>4 angles</small></button>
       </div>
-    </fieldset>
-    <fieldset class="choice">
-      <legend>Guard slot on the splint</legend>
-      <div class="seg" role="radiogroup">
-        <input type="radio" name="slot" id="slot-yes" value="yes" checked><label for="slot-yes">With slot<small>add a guard any time</small></label>
-        <input type="radio" name="slot" id="slot-no" value="no"><label for="slot-no">No slot<small>slimmest</small></label>
+      <p class="cfg-note"></p>
+    </div>
+    <div class="cfg-group" data-cfg="slot">
+      <p class="cfg-label" id="cfg-slot">Guard slot</p>
+      <div class="cfg-seg" role="radiogroup" aria-labelledby="cfg-slot">
+        <button type="button" role="radio" data-val="yes">With slot<small>add a guard later</small></button>
+        <button type="button" role="radio" data-val="no">No slot<small>slimmest</small></button>
       </div>
-    </fieldset>
+      <p class="cfg-note"></p>
+    </div>
   </div>
 </section>
 
@@ -70,10 +73,10 @@
     <section class="group" aria-labelledby="g-build">
       <header><h2 id="g-build">Walls and holes</h2><p>The defaults are tuned for PETG. Change them if you have a reason to.</p></header>
       <div id="build-fields"></div>
-      <details class="advanced">
-        <summary>Guard joint fit (for people printing their own)</summary>
-        <div id="adv-fields"></div>
-      </details>
+    </section>
+    <section class="group" aria-labelledby="g-joint" id="joint-group">
+      <header><h2 id="g-joint">Guard joint fit</h2><p>How tightly the guard's rail grips the splint's slot. Every printer is a little different, so print the <a href="print-guide.html#fit-test">fit test</a> first and set the clearance to the slot that fit best.</p></header>
+      <div id="adv-fields"></div>
     </section>
   </div>
 
@@ -91,6 +94,7 @@
       <div class="bar">
         <button class="btn small" id="build" type="button">Build my splint</button>
         <span class="spacer"></span>
+        <button class="chip" id="t-splint" aria-pressed="true" type="button">Splint</button>
         <button class="chip" id="t-finger" aria-pressed="true" type="button">Finger</button>
         <button class="chip" id="t-guard" aria-pressed="true" type="button" hidden>Guard</button>
         <button class="chip" id="t-fit" type="button">Reset view</button>

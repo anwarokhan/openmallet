@@ -113,7 +113,7 @@ def project_bytes(parts, material="PETG", title="OpenMallet splint", printer="X1
     for i, (p, (dx, dy, dz)) in enumerate(zip(parts, offs), start=1):
         v = np.asarray(p["verts"], float)
         f = np.asarray(p["faces"], int)
-        vs = "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in v)
+        vs = "".join(f'<vertex x="{a:.3f}" y="{b:.3f}" z="{c:.3f}"/>' for a, b, c in v)
         ts = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in f)
         uid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"openmallet/{p['name']}/{i}"))
         objs.append(f'<object id="{i}" p:UUID="{uid}" type="model"><mesh><vertices>{vs}</vertices>'

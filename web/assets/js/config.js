@@ -7,5 +7,14 @@ export const CONFIG = {
   downloadStep: 0.15,    // mm, for STL downloads
   splintKitAngles: [5, 10, 15, 20],
   guardKitAngles: [30, 40, 50, 60],
+  // Bambu printers the projects are built for (profiles live in generator/openmallet/bambu_profiles.json)
+  printers: [
+    { id: "X1C", label: "X1 Carbon", enclosed: true, asa: true },
+    { id: "X1E", label: "X1E", enclosed: true, asa: true },
+    { id: "P1S", label: "P1S", enclosed: true, asa: true },
+    { id: "P1P", label: "P1P", enclosed: false, asa: true },
+    { id: "A1", label: "A1", enclosed: false, asa: true },
+    { id: "A1M", label: "A1 mini", enclosed: false, asa: false },
+  ],
   repoUrl: "https://github.com/anwarokhan/openmallet",
 };
