@@ -16,7 +16,7 @@ FINGER_TYPES = ("index", "middle", "ring", "pinky")
 # Recommended defaults. The wall can be changed, but anything under 1.2 mm gets weak
 # once it's perforated, and anything over 2.2 mm starts to feel bulky.
 DEFAULT_WALL = 1.5
-DEFAULT_CLEARANCE = 0.25
+DEFAULT_CLEARANCE = 0.15   # 0.25 felt loose and slid off too easily
 DEFAULT_SPLINT_KIT = (5.0, 10.0, 15.0, 20.0)
 DEFAULT_GUARD_KIT = (5.0, 10.0, 15.0, 20.0)
 
@@ -87,7 +87,8 @@ class SplintParams:
     tip_clearance: float = 0.6   # extra room past the fingertip (only matters if tip_free is 0)
     tip_free: float = 6.0        # fingertip left uncovered: from the very tip back to where it curves up to the nail
     pad_extra: float = 3.0       # extra pad left free on top of the measured free tip
-    guard_length: float = 21.0
+    guard_length: float = 18.0   # length of the guard shell, centred on the bottom segment
+    guard_play: float = 3.0      # shell is set this many degrees past guard_angle to take up play in the splint and rail
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
     dorsal_fraction: float = 0.52  # share of the depth that sits on the nail side of the bone axis
 

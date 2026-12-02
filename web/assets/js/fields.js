@@ -80,7 +80,7 @@ export const FIELDS = {
   },
   dist_depth: {
     label: "Fingertip thickness at the base", kind: "length", min: 7, max: 22, def: 13.5,
-    how: "Same spot, measure from the back of the finger to the pad.",
+    how: "Same spot, measure from the back of the finger to the pad. <strong>Squeeze the calipers gently, so the jaws press into the pad a little. Compress the soft skin, but stop before it's uncomfortable.</strong> The splint presses into your pad the same way when you wear it.",
     illo: { view: "side", dim: "d_dist" },
   },
   tip_width: {
@@ -90,7 +90,7 @@ export const FIELDS = {
   },
   tip_depth: {
     label: "Thickness at the nail", kind: "length", min: 5, max: 20, def: 11,
-    how: "At the middle of the nail, measure from the top of the nail to the pad underneath.",
+    how: "At the middle of the nail, measure from the top of the nail to the pad underneath. <strong>Squeeze the calipers gently, so the jaws press into the pad a little. Compress the soft skin, but stop before it's uncomfortable.</strong> The cradle rests on that soft pad, so measuring it slightly squeezed lets the splint hold your fingertip at the angle you picked, without the cushioning letting it sag or tilting it further.",
     illo: { view: "side", dim: "d_tip" },
   },
   tip_free: {
@@ -124,8 +124,8 @@ export const FIELDS = {
     illo: { view: "wall", dim: "wall" },
   },
   clearance: {
-    label: "Fit clearance", kind: "length", min: 0, max: 1, def: 0.25, step: 0.05,
-    how: "A small gap added between your skin and the splint. 0.25 mm gives a snug fit that still slides on. Add more if your finger swells during the day.",
+    label: "Fit clearance", kind: "length", min: 0, max: 1, def: 0.15, step: 0.05,
+    how: "A small gap added between your skin and the splint. 0.15 mm gives a snug fit that still slides on and doesn't slip off. Add more if your finger swells during the day.",
     illo: { view: "wall", dim: "clearance" },
   },
   hole_d: {

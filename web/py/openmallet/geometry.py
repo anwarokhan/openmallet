@@ -647,7 +647,9 @@ class GuardModel:
         self.sp = splint or SplintModel(p)
         g_deg = p.guard_angle if guard_angle is None else guard_angle
         self.g_deg = g_deg
-        gm = math.radians(g_deg)
+        # build the shell a little past the chosen angle: the splint, the rail and the skin
+        # all give a bit, and without this the finger could still reach straight at 10 deg
+        gm = math.radians(g_deg + p.guard_play)
         t, c = p.wall, p.clearance
         self.t = t
         self.half_t = t / 2
@@ -662,8 +664,12 @@ class GuardModel:
         pr = (p.prox_width, p.prox_depth * df, p.prox_depth * (1 - df))
         self.sec = Section([(-50, *pr), (80, *pr)])
         self.path = StraightPath(self.P, g, e)
-        self.tube = Tube(self.path, self.sec, c, t, cap=False)
-        self.s0 = 3.0                                      # leave the PIP knuckle free
+        # The shell is a stop, not a sleeve: it touches the skin with no gap.
+        self.tube = Tube(self.path, self.sec, 0.0, t, cap=False)
+        # Centre the shell on the middle of the bottom segment, where it has the most leverage.
+        # That segment isn't measured; it's about 1.6x the middle segment on most fingers.
+        L_prox = 1.6 * p.mid_length
+        self.s0 = max(4.0, 0.5 * L_prox - p.guard_length / 2)
         self.s1 = self.s0 + p.guard_length
         self.phi_c = math.radians(p.guard_cover / 2)
         self.rc = 5.0
@@ -676,7 +682,7 @@ class GuardModel:
         bis = np.array([1.0 + math.cos(gm), 0, -math.sin(gm)])
         bis /= np.linalg.norm(bis)
         x_rail = sp.boss_top + 0.8
-        self.arm_t = 1.8                                   # half-thickness of the rib (3.6 mm)
+        self.arm_t = 2.3                                   # half-thickness of the rib (4.6 mm, stiff enough not to flex)
         self.arm_r = self.arm_t
         self.rail_bot = sp.z_bottom - self.arm_t - 0.9
         self.Q1 = np.array([x_rail, 0.0, self.rail_bot])

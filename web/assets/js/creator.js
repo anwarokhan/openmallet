@@ -325,7 +325,7 @@ function renderPresets() {
 function openZoom(k) {
   const f = FIELDS[k];
   $("#zoom-title").textContent = f.label;
-  $("#zoom-how").textContent = f.how;
+  $("#zoom-how").innerHTML = f.how;
   $("#zoom-illo").innerHTML = illustration(f.illo, fmt(k, S.values[k]));
   $("#zoom").showModal();
 }
