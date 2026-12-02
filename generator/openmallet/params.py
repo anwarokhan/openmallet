@@ -18,7 +18,7 @@ FINGER_TYPES = ("index", "middle", "ring", "pinky")
 DEFAULT_WALL = 1.5
 DEFAULT_CLEARANCE = 0.25
 DEFAULT_SPLINT_KIT = (5.0, 10.0, 15.0, 20.0)
-DEFAULT_GUARD_KIT = (30.0, 40.0, 50.0, 60.0)
+DEFAULT_GUARD_KIT = (5.0, 10.0, 15.0, 20.0)
 
 
 @dataclass
@@ -48,7 +48,7 @@ class SplintParams:
 
     # --- angles ------------------------------------------------------------
     dip_angle: float = 10.0      # fingertip tilt into extension (0 = straight)
-    guard_angle: float = 45.0    # PIP flexion the guard holds (rail-to-shell angle)
+    guard_angle: float = 10.0    # PIP flexion the guard holds (rail-to-shell angle)
 
     # --- build options -----------------------------------------------------
     wall: float = DEFAULT_WALL
@@ -136,6 +136,11 @@ def preset(finger: str = "middle", **overrides) -> SplintParams:
         d.update(hole_d=1.8, hole_pitch=4.0)
     d.update(overrides)
     return SplintParams.from_dict(d)
+
+
+def showcase() -> SplintParams:
+    """The current default design used for the website's model, renders and diagrams."""
+    return preset("middle", dip_angle=20.0, guard=True, guard_angle=10.0)
 
 
 def original_fit() -> SplintParams:

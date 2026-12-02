@@ -3,7 +3,7 @@ import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "generator")); sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np
-from openmallet import original_fit, build_parts
+from openmallet import showcase, build_parts
 from openmallet.bambu import _arrange
 from openmallet.generate import fit_test_parts
 from render_plate import render, TEAL, SLATE
@@ -14,7 +14,7 @@ def placed(parts, bed):
     offs = _arrange(parts, bed=bed)
     return [(p["verts"] + np.array(o), p["faces"]) for p, o in zip(parts, offs)]
 
-p = original_fit()
+p = showcase()
 plate_parts = build_parts(p, step=0.16, pose="print")
 render(placed(plate_parts, (110, 110)), f"{OUT}/plate.png", yaw=0.55, pitch=0.62, size=(1200, 780),
        colors=[TEAL, SLATE], bed=95, margin=0.9)

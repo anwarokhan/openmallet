@@ -114,8 +114,8 @@ export const FIELDS = {
     illo: { view: "side", dim: "a_dip" },
   },
   guard_angle: {
-    label: "Guard angle", kind: "angle", min: 0, max: 75, def: 45, step: 1,
-    how: "The angle the knuckle guard sets at your middle knuckle. The guard rests on the back of the bottom segment, so the middle knuckle can't go past this angle. The original guard used 45°.",
+    label: "Guard angle", kind: "angle", min: 0, max: 75, def: 10, step: 1,
+    how: "The angle the knuckle guard sets at your middle knuckle. The guard rests on the back of the bottom segment, so the middle knuckle can't go past this angle. 10° is a good start: it stops the knuckle bending far without locking it. The original guard used 45°.",
     illo: { view: "side", dim: "a_pip" },
   },
   wall: {

@@ -6,7 +6,7 @@ export const CONFIG = {
   previewStep: 0.3,      // mm, for the on-screen model
   downloadStep: 0.15,    // mm, for STL downloads
   splintKitAngles: [5, 10, 15, 20],
-  guardKitAngles: [30, 40, 50, 60],
+  guardKitAngles: [5, 10, 15, 20],
   // Bambu printers the projects are built for (profiles live in generator/openmallet/bambu_profiles.json)
   printers: [
     { id: "X1C", label: "X1 Carbon", enclosed: true, asa: true },

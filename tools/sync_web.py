@@ -41,10 +41,10 @@ def pack(parts, path):
 
 def models():
     sys.path.insert(0, os.path.join(ROOT, "generator"))
-    from openmallet import original_fit, build_parts
+    from openmallet import showcase, build_parts
     from openmallet.geometry import FingerModel
     from openmallet.generate import _mesh
-    p = original_fit()
+    p = showcase()
     parts = build_parts(p, step=0.25, which="preview")
     fm = FingerModel(p)
     v, f = _mesh(fm, 0.5)

@@ -227,7 +227,7 @@ function freeTip(label) {
   let g = sideFinger(pts, { labels: false });
   // cradle under the pad, ending where the pad starts to curve up
   const bot = [];
-  for (let s = DIP - 40; s <= PAD_CURVE; s += 2) { const B = surf(pts, SIDE_BOT, s, -1); bot.push([B[0], B[1] + 5]); }
+  for (let s = DIP - 0.6 * L.mid; s <= PAD_CURVE - 11; s += 2) { const B = surf(pts, SIDE_BOT, s, -1); bot.push([B[0], B[1] + 5]); }
   g += `<path d="M ${bot.map(p => p.join(" ")).join(" L ")}" fill="none" stroke="${C.shell}" stroke-width="7" stroke-linecap="round"/>`;
   g += `<text x="${bot[0][0] - 8}" y="${bot[0][1] + 4}" text-anchor="end" font-size="11" fill="${C.shell}" font-weight="700">splint cradle</text>`;
   g += padLength(pts, PAD_CURVE, label, "pad starts curving up", "end of fingertip");
@@ -321,7 +321,8 @@ export function pose(pf = 0, de = 0, { splint = false, label = "" } = {}) {
   const pts = chain(pf, de, 20, 110);
   let body = sideFinger(pts, { labels: false });
   if (splint) {
-    const s0 = PIP + 18, s1 = PAD_CURVE;
+    // sleeve over the last 60% of the middle segment; cradle stops a little short of the free tip
+    const s0 = DIP - 0.6 * L.mid, s1 = PAD_CURVE - 11;
     const top = [], bot = [];
     for (let s = s0; s <= s1; s += 2) {
       const p = at(pts, s);

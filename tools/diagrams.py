@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "generator")); sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-from openmallet import original_fit, build_parts
+from openmallet import showcase, build_parts
 from openmallet.geometry import SplintModel
 from render_plate import render, TEAL, SLATE
 
@@ -17,7 +17,7 @@ GLASS = (214, 232, 236); GLASS_EDGE = (138, 152, 158); TOWEL = (236, 232, 222); 
 FONT_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 font = lambda px: ImageFont.truetype(FONT_B, px * S)
 
-p = original_fit()
+p = showcase()
 parts = build_parts(p, step=0.13, which="preview")
 splint = parts[0]; guard = parts[1]
 sp = SplintModel(p)

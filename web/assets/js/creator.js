@@ -41,6 +41,11 @@ const fmt = (k, mm) => {
 // recommended value for a setting (the pinky gets slightly smaller holes)
 const recFor = (k) => (FINGER_DEFAULTS[S.finger] || {})[k] ?? FIELDS[k].def;
 const isRec = (k) => Math.abs(S.values[k] - recFor(k)) < 1e-6;
+// Every setting (angles and Advanced too) starts on its recommended value. Only the
+// measurements are remembered between visits, or loaded from a measurements file.
+const resetSettings = () => { for (const k of SETTINGS) S.values[k] = recFor(k); };
+resetSettings();
+S.perforate = true; S.hole_shape = "round";
 
 // ------------------------------------------------------------------ parameters for the generator
 function params() {
@@ -139,6 +144,7 @@ function renderForm() {
   pick.addEventListener("change", (e) => {
     S.finger = e.target.value;
     Object.assign(S.values, FINGER_DEFAULTS[S.finger]);
+    resetSettings();
     save(); refreshAll(); changed();
   });
 
