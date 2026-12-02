@@ -43,7 +43,10 @@ def _rot_y(v, deg):
 def guard_print_pose(v, guard_angle):
     """Stand the guard on the open end of its shell, so the shell is a vertical half-tube
     with no support anywhere near the side that touches skin. The rail then leans at the
-    guard angle and only needs a few tree-support tips under its outer plate."""
+    guard angle and only needs a few tree-support tips under its outer plate.
+
+    Pass the angle the shell is actually built at (guard_angle + guard_play), or the shell
+    ends up tilted and balanced on one edge."""
     v = _rot_y(np.asarray(v, float), -guard_angle)
     v[:, 2] -= v[:, 2].min()
     return v.astype(np.float32)
@@ -80,7 +83,7 @@ def build_parts(p: SplintParams, step=0.15, which="all", progress=None, pose="as
             v, f = _mesh(m, step, progress=cb)
             v = _orient_for_print(v, base.z_bottom)   # same frame as the splint, so they line up
             if pose == "print":
-                v = guard_print_pose(v, ang)
+                v = guard_print_pose(v, ang + p.guard_play)   # the shell is built guard_play past the angle
             name = f"guard_{p.finger}_{ang:g}deg"
         parts.append(dict(name=name, kind=kind, angle=ang, verts=v, faces=f,
                           seconds=round(time.time() - t0, 2), holes=len(m.holes.centers) if m.holes else 0))
