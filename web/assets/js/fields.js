@@ -18,7 +18,7 @@ export const GROUPS = [
   {
     id: "middle",
     title: "Middle segment",
-    intro: "The bone between your two finger knuckles. The sleeve of the splint wraps around it.",
+    intro: "The bone between your two finger knuckles. The sleeve of the splint wraps around the end of it, next to the injured joint, and leaves the rest free.",
     fields: ["mid_length", "mid_width", "mid_depth"],
   },
   {
@@ -95,7 +95,7 @@ export const FIELDS = {
   },
   tip_free: {
     label: "Free fingertip", kind: "length", min: 0, max: 15, def: 6,
-    how: "Measure from the very end of your fingertip back to where the pad starts curving up toward the nail. The splint stops here, so you can still type, text and pick things up with your fingertip.",
+    how: "Measure from the very end of your fingertip back to where the pad starts curving up toward the nail. The splint stops a few millimetres before this point, so a good part of your pad stays free for typing, texting and picking things up.",
     illo: { view: "side", dim: "len_free" },
   },
   prox_width: {
