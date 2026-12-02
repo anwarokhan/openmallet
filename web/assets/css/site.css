@@ -613,3 +613,5 @@ details.adv[open] > summary { border-bottom: 3px solid var(--ink); }
 .guide-mats button:disabled { opacity: .4; cursor: not-allowed; }
 #guide-mat-note:empty { display: none; }
 @media (max-width: 720px) { .guide-pickers { align-items: stretch; } }
+.saveload-opt { grid-column: 1 / -1; display: flex; gap: .5rem; align-items: center; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; }
+.saveload-opt input { width: 1.05rem; height: 1.05rem; accent-color: var(--petg-deep); margin: 0; }

@@ -227,22 +227,24 @@ function refreshAll() {
 
 // ------------------------------------------------------------------ save / load measurements
 const r2 = (x) => Math.round(x * 100) / 100;
-function measurementsFile() {
+function measurementsFile(withSettings) {
   const pick = (keys) => Object.fromEntries(keys.map(k => [k, r2(S.values[k])]));
   return {
-    openmallet: "measurements", version: 1, saved: new Date().toISOString().slice(0, 10),
+    openmallet: "measurements", version: 2, saved: new Date().toISOString().slice(0, 10),
     note: "Lengths in millimetres, angles in degrees. Load this file in the OpenMallet Splint Lab.",
     finger: S.finger,
     measurements: pick(DIMS),
-    settings: pick(SETTINGS),
+    // settings only when asked for; files without them load on the recommended settings
+    ...(withSettings ? { settings: pick(SETTINGS), include_settings: true } : {}),
     choices: { kit: S.kit, guard: S.guard, slot: S.slot, perforate: S.perforate, hole_shape: S.hole_shape },
   };
 }
 function saveMeasurements() {
-  const blob = new Blob([JSON.stringify(measurementsFile(), null, 2) + "\n"], { type: "application/json" });
+  const withSettings = $("#m-with-settings").checked;
+  const blob = new Blob([JSON.stringify(measurementsFile(withSettings), null, 2) + "\n"], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `openmallet_measurements_${S.finger}.json`;
+  a.download = `openmallet_${withSettings ? "measurements_and_settings" : "measurements"}_${S.finger}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   loadMsg(`Saved ${a.download}. Load it here next time to skip the measuring.`);
@@ -252,8 +254,9 @@ async function loadMeasurements(file) {
   let d;
   try { d = JSON.parse(await file.text()); } catch { return loadMsg("That file isn't a measurements file. Pick the .json file the Splint Lab saved.", true); }
   // our own file, or the params.json that comes inside the STL zip
-  // Only the measurements come from the file. Settings (angles and Advanced) always start on
-  // the current recommended values, so an old file can't bring back outdated ones.
+  // Measurements always come from the file. Settings (angles and Advanced) only load from a
+  // file saved with "Also save my settings"; older files carried settings by default, and
+  // those stay on the current recommended values so outdated ones don't come back.
   const vals = d && d.openmallet === "measurements" ? (d.measurements || {}) : d;
   let n = 0;
   for (const [k, v] of Object.entries(vals || {})) {
@@ -273,8 +276,16 @@ async function loadMeasurements(file) {
     S.slot = d.slot || d.guard ? "yes" : "no";
   }
   resetSettings();
+  let withSettings = false;
+  if (d.openmallet === "measurements" && d.include_settings === true && d.settings) {
+    for (const k of SETTINGS) {
+      const v = +d.settings[k], f = FIELDS[k];
+      if (Number.isFinite(v)) S.values[k] = Math.min(f.max, Math.max(f.min, v));
+    }
+    withSettings = true;
+  }
   save(); refreshAll(); applyChoices();
-  loadMsg(`Loaded your ${S.finger} finger measurements${d.saved ? ` from ${d.saved}` : ""}.`);
+  loadMsg(`Loaded your ${S.finger} finger measurements${withSettings ? " and settings" : ""}${d.saved ? ` from ${d.saved}` : ""}.`);
   changed();
 }
 
