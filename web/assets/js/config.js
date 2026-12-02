@@ -18,5 +18,5 @@ export const CONFIG = {
   ],
   repoUrl: "https://github.com/anwarokhan/openmallet",
   // Reviews + contact backend (Google Apps Script web app, see /backend). Empty = forms switched off.
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbx7SOlE3OGgE13G3SzL6-bF4S53E3yfV7Q7Nr4ZkVY39lXUVrSCqu74KlyqYH9N-LEz/exec",
 };
