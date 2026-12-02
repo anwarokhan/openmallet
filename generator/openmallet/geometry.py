@@ -596,14 +596,38 @@ class SplintModel:
         e = np.maximum(z_lo - z, z - z_hi)
         return np.hypot(np.maximum(d2, 0), np.maximum(e, 0)) + np.minimum(np.maximum(d2, e), 0)
 
+    def catch_shape(self, P, h, grow=0.0):
+        """Snap catch on the rail's deep face: a wedge sticking out toward the slot floor by h.
+        The side that goes in first is a gentle ramp, so the guard slides in; the side that has
+        to come out is steep, so pulling the guard off takes real force.
+        `grow` enlarges it evenly (used for the matching pocket in the slot floor)."""
+        x, y, z = P[:, 0], P[:, 1], P[:, 2]
+        zc, xf = self.detent_z, self.x_floor
+        w = min(3.2, self.dt_deep - 0.8) / 2 + grow
+        flat = 0.5
+        a_in, a_out = math.radians(25), math.radians(62)   # ramp angles from the rail face
+        base = xf - h - grow
+        d = base - x                                       # bottom of the wedge
+        d = np.maximum(d, x - (xf + 0.6))                  # merge into the rail
+        d = np.maximum(d, np.abs(y) - w)
+        # entry ramp on the +z side (the end that goes into the slot first)
+        zf = zc + flat / 2 + grow * math.tan(a_in / 2)
+        n_in = np.array([math.sin(a_in), math.cos(a_in)])  # (z, -x) components
+        d = np.maximum(d, (z - zf) * n_in[0] - (x - base) * n_in[1])
+        # steep catch face on the -z side
+        zb = zc - flat / 2 - grow * math.tan(a_out / 2)
+        n_out = np.array([math.sin(a_out), math.cos(a_out)])
+        d = np.maximum(d, (zb - z) * n_out[0] - (x - base) * n_out[1])
+        return d
+
     def slot_cut(self, P):
         z = P[:, 2]
         f = np.clip((z - self.z_bottom) / max(self.slot_len, 1e-6), 0, 1)
         grow = self.cs - self.taper * f
         ch = self.dovetail(P, grow, self.z_bottom - 6.0, self.z_ceil, extend_mouth=3.0)
         if self.detent > 0:
-            dimple = np.linalg.norm(P - np.array([self.x_floor + 0.8 - self.detent - 0.05, 0, self.detent_z]), axis=1) - 0.8
-            ch = np.minimum(ch, dimple)
+            pocket = self.catch_shape(P, self.detent + 0.1, grow=0.1)
+            ch = np.minimum(ch, pocket)
         return ch
 
     def _add_slot(self, P, d, co):
@@ -774,8 +798,7 @@ class GuardModel:
         # male dovetail, exact nominal size (the slot carries the clearance)
         rail = sp.dovetail(P, 0.0, self.rail_bot - 3.0, self.rail_top, extend_mouth=0.9)
         if sp.detent > 0:
-            bump = np.linalg.norm(P - np.array([sp.x_floor + 0.8 - sp.detent + 0.05, 0, sp.detent_z]), axis=1) - 0.7
-            rail = np.minimum(rail, smax(bump, sp.x_floor - 1.0 - P[:, 0], 0.0))
+            rail = np.minimum(rail, sp.catch_shape(P, sp.detent))
         # cover plate riding on top of the boss: stiffens the rail, and the arm grows from it
         # cover plate riding on the boss; its top end is rounded off into a nose so it doesn't
         # read as a square block, and it thickens toward the arm
@@ -850,8 +873,7 @@ class FitTestModel:
             top = sp.z_bottom + self.L - 0.25
             rail = sp.dovetail(P, 0.0, sp.z_bottom - 4.0, top, extend_mouth=0.9)
             if sp.detent > 0:
-                bump = np.linalg.norm(P - np.array([sp.x_floor + 0.8 - sp.detent + 0.05, 0, sp.detent_z]), axis=1) - 0.7
-                rail = np.minimum(rail, bump)
+                rail = np.minimum(rail, sp.catch_shape(P, sp.detent))
             plate = rounded_box(P, (sp.boss_top + 0.15, -sp.boss_half + 0.6, sp.z_bottom - 4.0),
                                 (sp.boss_top + 1.6, sp.boss_half - 0.6, top), 0.6)
             grip = rounded_box(P, (sp.x_floor - 0.8, -sp.boss_half, sp.z_bottom - 7.5),

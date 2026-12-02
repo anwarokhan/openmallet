@@ -144,8 +144,8 @@ export const FIELDS = {
     illo: { view: "joint", dim: "taper" },
   },
   detent: {
-    label: "Click detent", kind: "length", min: 0, max: 0.9, def: 0.6, step: 0.05,
-    how: "Height of the bump on the rail that clicks into a dimple at the end of the slot. Bigger is harder to pull out. Set 0 to turn the click off.",
+    label: "Click detent", kind: "length", min: 0, max: 1.2, def: 0.8, step: 0.05,
+    how: "Height of the snap catch on the rail. It ramps in gently and has a steep back face, so the guard slides in easily but takes real force to pull off. Bigger holds harder. Set 0 to turn it off.",
     illo: { view: "joint", dim: "detent" },
   },
   hole_pitch: {
