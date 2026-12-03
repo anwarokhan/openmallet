@@ -457,11 +457,14 @@ class SplintModel:
         fd = p.rim_flare
         fw = 0.6 * fd
         s_ease = min(self.s_prox + 5.0, -0.5)
-        # The pad under the knuckle end of the sleeve is soft. Left at full size it squashed
-        # and let the splint tip on the finger, so the pad side is squeezed a little just
-        # inside its rim (most of the squeeze 3 mm in, a little less at the very edge).
+        # The skin around the knuckle end of the middle segment is soft. Left at full size it
+        # squashed and let the splint tip on the finger (in a field test, heating that end and
+        # pinching it smaller fixed the fit). So the back of the sleeve is made shallower by
+        # sleeve_squeeze, mostly on the soft pad side; the very rim still rolls out on the nail
+        # side so it doesn't press a line into the skin.
         s_pr = self.s_prox + p.palmar_relief
-        sq = p.pad_squeeze
+        sq_p, sq_d = 0.7 * p.sleeve_squeeze, 0.3 * p.sleeve_squeeze
+        s_roll = self.s_prox + 2.0
         # The finger goes in through the sleeve, so the sleeve has to clear the knuckle.
         # Sizing it to the larger of the two also means there's no bump at the joint.
         # The section stays constant for 2 mm either side of the corner so the mitre closes cleanly.
@@ -470,9 +473,11 @@ class SplintModel:
         s_stop = min(s_pr + 8.0, s_edge - 4.5, -0.5)
         grid = np.arange(self.s_prox - 6.0, s_stop, 1.0)
         ease = np.interp(grid, [self.s_prox, s_ease], [1.0, 0.0])
-        pad = np.interp(grid, [s_pr, s_pr + 3.0, s_pr + 8.0], [-0.6 * sq, -sq, 0.0])
-        knots = [(float(s), slv[0] + 2 * fw * k, slv[1] + fd * k, slv[2] + d)
-                 for s, k, d in zip(grid, ease, pad)]
+        roll = np.interp(grid, [self.s_prox, s_roll], [1.0, 0.0])
+        pad = np.interp(grid, [s_pr, s_pr + 1.5, s_pr + 7.0], [-0.8 * sq_p, -sq_p, 0.0])
+        top = np.interp(grid, [s_roll, s_roll + 1.0, s_roll + 6.0], [0.0, -sq_d, 0.0])
+        knots = [(float(s), slv[0] + 2 * fw * k, slv[1] + fd * r + d2, slv[2] + d)
+                 for s, k, r, d, d2 in zip(grid, ease, roll, pad, top)]
         knots.append((2.0, *slv))
         # The nail-side edge by the joint is where the splint holds the joint down, so it
         # only gets a slight rounding, not a lift.

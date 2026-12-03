@@ -91,7 +91,7 @@ class SplintParams:
     # some of its lift and the guard tipped up off the finger.
     sleeve_fraction: float = 0.73
     pip_gap: float = 3.0         # the sleeve never comes closer than this to the PIP crease
-    dorsal_relief: float = 1.0   # nail side of the sleeve stops this far short of the DIP (2.0 let the joint push up a little)
+    dorsal_relief: float = 2.0   # nail side of the sleeve stops this far short of the DIP
     palmar_relief: float = 2.0   # pad side of the sleeve is this much shorter at the PIP end
     opening_angle: float = 180.0 # nail-side opening over the fingertip at the joint: side walls reach mid-finger
     opening_angle_tip: float = 225.0 # ...and widen to this toward the free pad, so the walls get lower
@@ -103,7 +103,7 @@ class SplintParams:
     # small: at 12 deg the shell no longer lay flush on the finger and its far end tipped up off
     # it. The guard holds its angle through the longer sleeve and the straight, stiff rib instead.
     guard_play: float = 2.0
-    pad_squeeze: float = 0.5     # pad side of the sleeve is this much tighter near its knuckle-end rim (soft pad)
+    sleeve_squeeze: float = 2.0  # back of the sleeve is this much shallower than the measured depth, for the soft skin there
     rim_flare: float = 0.9       # how far the sleeve's knuckle-end rim lifts off the skin on the nail side
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
     dorsal_fraction: float = 0.52  # share of the depth that sits on the nail side of the bone axis
@@ -188,7 +188,7 @@ def original_fit() -> SplintParams:
         hole_d=2.0, hole_gap=2.5,
         dorsal_fraction=0.523, tip_free=6.0,
         sleeve_fraction=0.85, pad_extra=0.0,   # v42's own sleeve and tip
-        guard_play=3.0, guard_length=18.0, rim_flare=0.35, pad_squeeze=0.0, dorsal_relief=2.0,
+        guard_play=3.0, guard_length=18.0, rim_flare=0.35, sleeve_squeeze=0.0,
     )
 
 
