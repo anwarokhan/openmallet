@@ -455,22 +455,29 @@ class SplintModel:
         # cavity eases out over the last 5 mm and the rim sits off the skin. Most of the lift
         # is on the nail side, where it pressed a crease into the finger in field tests.
         fd = p.rim_flare
-        fw, fp = 0.6 * fd, 0.6 * fd
+        fw = 0.6 * fd
         s_ease = min(self.s_prox + 5.0, -0.5)
+        # The pad under the knuckle end of the sleeve is soft. Left at full size it squashed
+        # and let the splint tip on the finger, so the pad side is squeezed a little just
+        # inside its rim (most of the squeeze 3 mm in, a little less at the very edge).
+        s_pr = self.s_prox + p.palmar_relief
+        sq = p.pad_squeeze
         # The finger goes in through the sleeve, so the sleeve has to clear the knuckle.
         # Sizing it to the larger of the two also means there's no bump at the joint.
         # The section stays constant for 2 mm either side of the corner so the mitre closes cleanly.
         slv = tuple(max(a, b) for a, b in zip(mid, jnt))
-        knots = [
-            (self.s_prox - 6, slv[0] + 2 * fw, slv[1] + fd, slv[2] + fp),
-            (self.s_prox, slv[0] + 2 * fw, slv[1] + fd, slv[2] + fp),
-            (s_ease, *slv),
-            (2.0, *slv),
-        ]
         s_edge = -p.dorsal_relief
-        if s_edge - 4.0 > s_ease + 0.5:
-            fo = 0.7 * fd
-            knots += [(s_edge - 4.0, *slv), (s_edge, slv[0], slv[1] + fo, slv[2])]
+        s_stop = min(s_pr + 8.0, s_edge - 4.5, -0.5)
+        grid = np.arange(self.s_prox - 6.0, s_stop, 1.0)
+        ease = np.interp(grid, [self.s_prox, s_ease], [1.0, 0.0])
+        pad = np.interp(grid, [s_pr, s_pr + 3.0, s_pr + 8.0], [-0.6 * sq, -sq, 0.0])
+        knots = [(float(s), slv[0] + 2 * fw * k, slv[1] + fd * k, slv[2] + d)
+                 for s, k, d in zip(grid, ease, pad)]
+        knots.append((2.0, *slv))
+        # The nail-side edge by the joint is where the splint holds the joint down, so it
+        # only gets a slight rounding, not a lift.
+        if s_edge - 4.0 > grid[-1] + 0.5:
+            knots += [(s_edge - 4.0, *slv), (s_edge, slv[0], slv[1] + 0.25, slv[2])]
         knots += [
             (max(3.0, min(7.0, s_end * 0.5)), *dst),
             (s_end, *tip),
@@ -715,7 +722,8 @@ class GuardModel:
         # The shell is a stop, not a sleeve: it touches the skin with no gap.
         self.tube = Tube(self.path, self.sec, 0.0, t, cap=False)
         self.phi_c = math.radians(p.guard_cover / 2)
-        self.rc = 5.0
+        # big round corners: the lower corners of the shell's sides rubbed the fingers next to it
+        self.rc = 9.0
 
         # rail: same T as the slot, minus nothing (the slot already has the clearance)
         self.rail_top = sp.z_ceil - 0.25
