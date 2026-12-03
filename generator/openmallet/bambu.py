@@ -12,7 +12,8 @@ PETG HF, ASA or ABS filament, flattened into one config the way Bambu Studio sto
 * ASA left on Bambu's settings (it gets vapor smoothed) with a wider brim against warping
 * ABS the same, with a wider brim still: it shrinks and warps more than ASA
 * supports on globally: tree (auto), with small overhangs removed; everything else is Bambu's default
-* splints override that: no supports and an outer-only brim, so nothing grows inside the finger cavity
+* splints override that: supports only for critical regions (cantilevers and floating
+  overhangs), so the gentle overhangs of the finger cavity don't get any, and an outer-only brim
 """
 from __future__ import annotations
 
@@ -52,11 +53,16 @@ MATERIAL_PROCESS = {
     # smoothed afterwards, so Bambu's own speeds are fine.
     "ABS": {"brim_width": "8"},
 }
-# Per-object overrides for the splints. A splint stands on its rim and needs no support, and
-# tree supports would otherwise reach up inside the finger cavity to hold the fingertip dome,
-# leaving marks on the surface that touches skin. The brim stays on the outside only.
+# Per-object overrides for the splints. A splint stands on its rim; its one real problem is a
+# floating cantilever that needs holding up. Full supports would also reach up inside the finger
+# cavity and mark the surface that touches skin, so the splint gets tree supports for critical
+# regions only (Bambu's "Support critical regions only": sharp tails, cantilevers and the like).
+# The brim stays on the outside only.
 SPLINT_OBJECT = [
-    ("enable_support", "0"),
+    ("enable_support", "1"),
+    ("support_type", "tree(auto)"),
+    ("support_critical_regions_only", "1"),
+    ("support_remove_small_overhang", "1"),
     ("brim_type", "outer_only"),
 ]
 
