@@ -455,7 +455,7 @@ class SplintModel:
         # cavity eases out over the last 5 mm and the rim sits off the skin. Most of the lift
         # is on the nail side, where it pressed a crease into the finger in field tests.
         fd = p.rim_flare
-        fw, fp = 0.6 * fd, 0.4 * fd
+        fw, fp = 0.6 * fd, 0.6 * fd
         s_ease = min(self.s_prox + 5.0, -0.5)
         # The finger goes in through the sleeve, so the sleeve has to clear the knuckle.
         # Sizing it to the larger of the two also means there's no bump at the joint.
@@ -676,8 +676,9 @@ class SplintModel:
 
 class GuardModel:
     """The removable PIP guard: a nail-side half-shell over the proximal phalanx, held at
-    `guard_angle` of PIP flexion, joined by an arched arm to a T-rail that slides into the
-    splint's slot from the knuckle end."""
+    `guard_angle` of PIP flexion, joined by a straight rib to a T-rail that slides into the
+    splint's slot from the knuckle end. The rib runs from the rail over the knuckle and along
+    the top of the shell to its far end, so the whole guard is one stiff lever."""
 
     def __init__(self, p: SplintParams, guard_angle=None, splint: SplintModel | None = None):
         self.p = p
@@ -728,19 +729,20 @@ class GuardModel:
         self.arm_r = self.arm_t
         self.rail_bot = sp.z_bottom - self.arm_t - 0.9
         self.Q1 = np.array([x_rail, 0.0, self.rail_bot])
-        Rm = float(self.tube.mean_mid_radius(np.array([self.s0 + 5.0]))[0])
-        self.Q2 = self.P + g * (self.s0 + 5.0) + e * (Rm + 0.2)
-        # Bridge over the knuckle: only as high as it needs to be. The knuckle sticks out
-        # more the further it's bent, so a 10 deg guard gets a low, nearly flat bridge
-        # close to the skin, and a 30 deg guard a taller arch.
-        R_knuckle = max(p.mid_depth, p.prox_depth) * df + c + 0.06 * g_deg
-        r_need = R_knuckle + 1.0 + self.arm_t
-        # straight from the rail to the shell, pushed out only where it would touch the
-        # knuckle, then smoothed so the bend is gentle
+        # The rib ends on top of the shell near its far end and runs along it as a spine. An
+        # arch over the knuckle flexed like a spring and let the shell tip up off the finger;
+        # one straight rib from the rail to the far end of the shell doesn't.
+        s_end = self.s1 - 3.0
+        Rm = float(self.tube.mean_mid_radius(np.array([s_end]))[0])
+        self.Q2 = self.P + g * s_end + e * (Rm + self.half_t + 0.6)
+        # Only where the straight line would come too close to the knuckle is it lifted,
+        # just enough to clear it. The knuckle sticks out a little more the further it's bent.
+        R_knuckle = max(p.mid_depth, p.prox_depth) * df + c + 0.04 * g_deg
+        r_need = R_knuckle + 0.6 + self.arm_t
         n = 41
         ts = np.linspace(0, 1, n)[:, None]
         pts = (1 - ts) * self.Q1 + ts * self.Q2
-        for _ in range(6):
+        for _ in range(3):
             v = pts - self.P
             r = np.hypot(v[:, 0], v[:, 2])
             near = (r < r_need) & ((v @ bis) > -2.0)
@@ -770,8 +772,8 @@ class GuardModel:
         Rm = self.tube.mean_mid_radius(s_row)
         m = self.outline(s_row, phi)
         ok = m < -(self.p.hole_d / 2 + max(1.0, 0.8 * self.p.wall))
-        # keep the strip under the arm solid
-        ok &= ~((np.abs(phi) < math.radians(30)) & (s_row < self.s0 + 9.0))
+        # keep the strip under the rib solid all the way along
+        ok &= ~(np.abs(phi) < math.radians(30))
         return ok
 
     def sdf(self, P):
@@ -783,7 +785,7 @@ class GuardModel:
         shell = rounded_plate(co["n"], m, self.half_t, self.rr)
         rail = self._rail(P)
         hw = min(self.sp.boss_half, 3.2)
-        # the arm follows a smooth quadratic curve from the rail, over the knuckle, onto the shell
+        # the rib: straight from the rail, over the knuckle, along the top of the shell
         pts = list(self.arm_pts)
         arm = flat_bar(P, pts[0], pts[1], hw, self.arm_t, 1.5)
         for a_, b_ in zip(pts[1:-1], pts[2:]):

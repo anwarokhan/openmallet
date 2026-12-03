@@ -86,7 +86,10 @@ class SplintParams:
     guard_kit_angles: tuple = DEFAULT_GUARD_KIT
 
     # --- advanced shape controls (sensible defaults, rarely touched) --------
-    sleeve_fraction: float = 0.6 # share of the middle segment the sleeve covers, from the DIP back (25 mm -> 15 mm)
+    # share of the middle segment the sleeve covers, from the DIP back (26 mm -> 19 mm). 0.6 was too
+    # short in field tests: the skin under it squashed, the splint rocked, the fingertip lost
+    # some of its lift and the guard tipped up off the finger.
+    sleeve_fraction: float = 0.73
     pip_gap: float = 3.0         # the sleeve never comes closer than this to the PIP crease
     dorsal_relief: float = 2.0   # nail side of the sleeve stops this far short of the DIP
     palmar_relief: float = 2.0   # pad side of the sleeve is this much shorter at the PIP end
@@ -96,10 +99,10 @@ class SplintParams:
     tip_free: float = 6.0        # fingertip left uncovered: from the very tip back to where it curves up to the nail
     pad_extra: float = 3.0       # extra pad left free on top of the measured free tip
     guard_length: float = 22.0   # length of the guard shell, centred on the bottom segment (longer spreads the load)
-    # The shell is built this many degrees past guard_angle. Skin under the shell and under the
-    # sleeve squashes, the sleeve rocks a little on the finger, and the rail has some play; field
-    # tests at 3 deg still let the finger lie flat, so this takes up roughly what all of that adds to.
-    guard_play: float = 12.0
+    # The shell is built this many degrees past guard_angle, to take up the rail's play. Keep it
+    # small: at 12 deg the shell no longer lay flush on the finger and its far end tipped up off
+    # it. The guard holds its angle through the longer sleeve and the straight, stiff rib instead.
+    guard_play: float = 2.0
     rim_flare: float = 0.9       # how far the sleeve's knuckle-end rim lifts off the skin on the nail side
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
     dorsal_fraction: float = 0.52  # share of the depth that sits on the nail side of the bone axis
