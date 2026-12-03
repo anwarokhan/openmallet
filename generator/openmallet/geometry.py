@@ -722,8 +722,7 @@ class GuardModel:
         # The shell is a stop, not a sleeve: it touches the skin with no gap.
         self.tube = Tube(self.path, self.sec, 0.0, t, cap=False)
         self.phi_c = math.radians(p.guard_cover / 2)
-        # big round corners: the lower corners of the shell's sides rubbed the fingers next to it
-        self.rc = 9.0
+        self.rc = 3.0   # the lower corners are cut away in outline(); this just softens what's left
 
         # rail: same T as the slot, minus nothing (the slot already has the clearance)
         self.rail_top = sp.z_ceil - 0.25
@@ -774,6 +773,13 @@ class GuardModel:
         along = np.maximum(a1, a2)
         Rm = self.tube.mean_mid_radius(s_m)
         around = (np.abs(phi) - self.phi_c) * Rm
+        # Cut the lower corners of the sides away (not just rounded) so they don't poke the
+        # fingers next to this one. The cut is lopsided: toward the hand the lower edge sweeps
+        # up in a long shallow line (6 mm over the last 12 mm); at the knuckle end it's a
+        # short, steeper cut (4 mm over the last 6 mm).
+        u_far = np.clip((a2 + 12.0) / 12.0, 0.0, 1.0)
+        u_near = np.clip((a1 + 6.0) / 6.0, 0.0, 1.0)
+        around = around + 6.0 * u_far ** 1.3 + 4.0 * u_near ** 1.3
         return rounded_quadrant(along, around, self.rc)
 
     def _hole_ok(self, s_row, phi):
