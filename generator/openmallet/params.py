@@ -99,10 +99,13 @@ class SplintParams:
     tip_free: float = 6.0        # fingertip left uncovered: from the very tip back to where it curves up to the nail
     pad_extra: float = 3.0       # extra pad left free on top of the measured free tip
     guard_length: float = 22.0   # length of the guard shell, centred on the bottom segment (longer spreads the load)
-    # The shell is built this many degrees past guard_angle, to take up the rail's play. Keep it
-    # small: at 12 deg the shell no longer lay flush on the finger and its far end tipped up off
-    # it. The guard holds its angle through the longer sleeve and the straight, stiff rib instead.
-    guard_play: float = 2.0
+    # The shell is built this many degrees past guard_angle. Under load the skin under the shell
+    # and sleeve squashes and the rail settles, and the finger ends up straighter than the shell.
+    # Field tests: once the sleeve stopped rocking (longer, pinched at the back) and the arm became
+    # a straight rib, a 10 deg guard built at 12 deg still stopped the finger at flat, i.e. about
+    # 12 deg is lost under load. So the shell is built 12 deg past the setting. (An earlier try at
+    # 12 deg failed because the sleeve was rocking; that's fixed now.)
+    guard_play: float = 12.0
     sleeve_squeeze: float = 1.2  # back of the sleeve is this much shallower than the measured depth, for the soft skin there (2.0 pinched too much)
     rim_flare: float = 0.9       # how far the sleeve's knuckle-end rim lifts off the skin on the nail side
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
