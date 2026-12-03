@@ -103,7 +103,7 @@ class SplintParams:
     # small: at 12 deg the shell no longer lay flush on the finger and its far end tipped up off
     # it. The guard holds its angle through the longer sleeve and the straight, stiff rib instead.
     guard_play: float = 2.0
-    sleeve_squeeze: float = 2.0  # back of the sleeve is this much shallower than the measured depth, for the soft skin there
+    sleeve_squeeze: float = 1.2  # back of the sleeve is this much shallower than the measured depth, for the soft skin there (2.0 pinched too much)
     rim_flare: float = 0.9       # how far the sleeve's knuckle-end rim lifts off the skin on the nail side
     guard_cover: float = 190.0   # how far the guard shell wraps around the finger
     dorsal_fraction: float = 0.52  # share of the depth that sits on the nail side of the bone axis
